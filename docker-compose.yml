@@ -1,0 +1,40 @@
+services:
+  backend:
+    build: 
+      context: ./server/
+      dockerfile: Dockerfile
+    container_name: Beacon-Backend  
+    ports:
+      - "8000:8000"
+    environment:
+      - ./server/.env
+    volumes:
+      - ./server/src:/app/src 
+    depends_on:
+      - redis
+    restart: unless-stopped
+
+
+
+  postgres:
+    image: postgres:15.3
+    container_name: Beacon-Postgres
+    environment:
+      - ./server/.env
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+
+  redis:
+    image: redis:7.2.0
+    container_name: Beacon-Redis
+    ports:
+      - "6379:6379"
+    restart: unless-stopped
+
+
+volumes:
+  postgres_data:    
