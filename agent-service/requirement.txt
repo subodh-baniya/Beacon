@@ -1,0 +1,27 @@
+# FastAPI server
+fastapi
+uvicorn[standard]
+
+# Environment configuration and validation
+python-dotenv
+pydantic
+pydantic-settings
+
+# LangChain and agent workflows
+langchain
+langgraph
+langchain-google-genai
+
+# RAG and vector database
+chromadb
+langchain-chroma
+langchain-text-splitters
+
+# Document processing
+pypdf
+python-docx
+
+# HTTP requests and API integrations
+httpx
+requests
+
