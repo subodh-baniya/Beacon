@@ -31,7 +31,7 @@ app.use(express.static('./public'));
 app.use(cookieParser());
 app.set('trust proxy', 1);
 
-
+import './config/redis.config.js';
 import './modules/auth/google.auth.js';
 
 app.get('/', (req, res) => {
