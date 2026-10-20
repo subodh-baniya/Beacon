@@ -17,8 +17,7 @@ passport.use(new GoogleStrategy({
   },
   
   function(accessToken:string, refreshToken:string, profile:any, cb:Function) {
-    console.log(profile);
-   return cb(null, profile);
+    
   }
 ));
 
