@@ -17,9 +17,22 @@ passport.use(new GoogleStrategy({
   },
   
   function(accessToken:string, refreshToken:string, profile:any, cb:Function) {
-    
-    UserService.createUser({profile})
-
+    const user={
+        username: profile.displayName,
+        email: profile.emails[0].value,
+        provider: 'google',
+        providerAccountId: profile.id,
+        emailVerified: profile.emails[0].verified
+    };
+    UserService.createUser(user)
+      .then((newUser) => {
+        console.log('User created or retrieved:', newUser);
+        cb(null, newUser);
+      })
+      .catch((err) => {
+        cb(err);
+      });
+   
   }
 ));
 

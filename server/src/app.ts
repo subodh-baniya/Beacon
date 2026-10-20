@@ -1,7 +1,6 @@
 import 'dotenv/config';
 import express from 'express';
 import cookieParser from 'cookie-parser';
-import session from 'express-session';
 import passport from 'passport';
 import cors from 'cors';
 import 'dotenv/config';
@@ -13,21 +12,10 @@ app.use(cors({
   credentials: true,
 }));
 
-app.use(session({
-  secret: process.env.SESSION_SECRET as string,
-  resave: false,
-  saveUninitialized: false,
-  cookie: {
-    secure: process.env.NODE_ENV === 'production',
-    httpOnly: true,
-    maxAge: 1000 * 60 * 60 * 24,
-  },
-}));
-
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(passport.initialize());
-app.use(passport.session());
+
 app.use(express.static('./public'));
 app.use(cookieParser());
 app.set('trust proxy', 1);
