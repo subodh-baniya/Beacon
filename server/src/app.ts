@@ -43,8 +43,7 @@ app.get('/auth/google', passport.authenticate('google', { scope: ['profile', 'em
 app.get('/auth/google/callback',
   passport.authenticate('google', { failureRedirect: '/login' }),
   (req, res) => {
-    // Successful authentication, redirect home.
-    res.json({ message: 'Successfully authenticated with Google', user: req.user });
+    
   }
 );
 

@@ -1,6 +1,6 @@
-import type { AnyColumn } from 'drizzle-orm';
 import passport from 'passport';
 import { Strategy as GoogleStrategy } from 'passport-google-oauth20';
+import { UserService } from '../../services/user.service.js';
 
 const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID as string;
 const GOOGLE_CLIENT_SECRET = process.env.GOOGLE_CLIENT_SECRET as string;
@@ -18,6 +18,8 @@ passport.use(new GoogleStrategy({
   
   function(accessToken:string, refreshToken:string, profile:any, cb:Function) {
     
+    UserService.createUser({profile})
+
   }
 ));
 
