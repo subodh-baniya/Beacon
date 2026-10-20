@@ -21,16 +21,7 @@ export class UserService {
     }
 
     static async createUser(user: any) {
-        const payload = {
-            username: user.username,
-            email: user.email,
-            passwordHash: user.passwordHash ?? null,
-            emailVerified: user.emailVerified ?? false,
-            provider: user.provider,
-            providerAccountId: user.id
-        };
-
-        const newUser = await createUser(payload);
+        const newUser = await createUser(user);
         if (!newUser) {
             throw new Error('Failed to create user');
         }
