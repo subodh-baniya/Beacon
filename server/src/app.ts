@@ -21,20 +21,11 @@ app.use(cookieParser());
 app.set('trust proxy', 1);
 
 import './config/redis.config.js';
-import './modules/auth/google.auth.js';
 
-app.get('/', (req, res) => {
-  res.send(`<a href="/auth/google">Login with Google</a>`);
-});
 
-app.get('/auth/google', passport.authenticate('google', { scope: ['profile', 'email'] }));
+import authRouter from './api/routes/auth.routes.js';
+app.use('/api/v1/auth', authRouter);
 
-app.get('/auth/google/callback',
-  passport.authenticate('google', { failureRedirect: '/login' }),
-  (req, res) => {
-    
-  }
-);
 
 
 export default app;
