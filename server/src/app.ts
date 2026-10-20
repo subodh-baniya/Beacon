@@ -1,8 +1,8 @@
+import 'dotenv/config';
 import express from 'express';
 import cookieParser from 'cookie-parser';
-import dotenv from 'dotenv';
 import cors from 'cors';
-dotenv.config({ path: './.env' });
+import authRoutes from './api/routes/auth.routes.js';
 
 const app = express();
 
@@ -16,6 +16,7 @@ app.use(express.urlencoded({ extended: true }));
 app.use(express.static('./public'));
 app.use(cookieParser());
 app.set('trust proxy', 1);
+app.use('/api/auth', authRoutes);
 
 
 export default app;
