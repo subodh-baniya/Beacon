@@ -26,7 +26,6 @@ passport.use(new GoogleStrategy({
     };
     UserService.createUser(user)
       .then((newUser) => {
-        console.log('User created or retrieved:', newUser);
         cb(null, newUser);
       })
       .catch((err) => {
