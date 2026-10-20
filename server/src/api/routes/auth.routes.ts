@@ -11,7 +11,7 @@ authRouter.get('/', (req, res) => {
 authRouter.get('/google', passport.authenticate('google', { scope: ['profile', 'email'] }));
 
 authRouter.get('/google/callback',
-  passport.authenticate('google', { failureRedirect: '/login' }),
+  passport.authenticate('google', { session: false, failureRedirect: '/login' }),
   (req, res) => {
     res.json({ message: 'Login successful', user: req.user });
   }
