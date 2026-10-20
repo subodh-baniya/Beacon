@@ -1,17 +1,33 @@
-import jwt from 'jsonwebtoken';
-
+import { createUser, getUserByEmail, getUserById } from "../modules/auth/user.repository.js";
 
 export class UserService {
 
-    static generateRefreshToken(payload: object): string {
-        return jwt.sign(payload, process.env.JWT_SECRET as string, { expiresIn: '1h' });
+    static async getUserById(userId: string) {
+          const user = await getUserById(userId);
+            if (!user) {
+                throw new Error('User not found');
+            }
+            return user;
     }
 
-    static generateAccessToken(payload: object): string {
-        return jwt.sign(payload, process.env.JWT_SECRET as string, { expiresIn: '15m' });
+    static async getUserByEmail(email: string) {
+        const user = await getUserByEmail(email);
+        if (!user) {
+            throw new Error('User not found');
+        }
+        return user;
     }
 
-    
+    static async createUser(user: any) {
+        const newUser = await createUser(user);
+        if (!newUser) {
+            throw new Error('Failed to create user');
+        }
+        return newUser;
+    }
+
+
+
 
 
 
