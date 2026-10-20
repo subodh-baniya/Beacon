@@ -1,4 +1,6 @@
+import { redisClient } from "../config/redis.config.js";
 import { createUser, getUserByEmail, getUserById } from "../modules/auth/user.repository.js";
+import { generateAccessToken, generateRefreshToken } from "./token.service.js";
 
 export class UserService {
 
@@ -19,7 +21,16 @@ export class UserService {
     }
 
     static async createUser(user: any) {
-        const newUser = await createUser(user);
+        const payload = {
+            username: user.username,
+            email: user.email,
+            passwordHash: user.passwordHash ?? null,
+            emailVerified: user.emailVerified ?? false,
+            provider: user.provider,
+            providerAccountId: user.id
+        };
+
+        const newUser = await createUser(payload);
         if (!newUser) {
             throw new Error('Failed to create user');
         }
@@ -27,7 +38,17 @@ export class UserService {
     }
 
 
+    static async loginSuccess(user: any) {
+        const payload = {
+            userId: user.id,
+            email: user.email
+        };
 
+        const accessToken = generateAccessToken(payload);
+        const refreshToken = generateRefreshToken(payload);
+        redisClient.set(`session:${user.id}:${refreshToken}`, 'valid', 'EX', 3600);
+        return { accessToken, refreshToken };    
+    }
 
 
 
