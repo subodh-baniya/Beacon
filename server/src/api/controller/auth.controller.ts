@@ -1,3 +1,4 @@
+import { redisClient } from '../../config/redis.config.js';
 import { UserService } from '../../services/user.service.js';
 import { apiResponse } from '../../utils/apiResponse.js';
 const options = {
@@ -16,7 +17,8 @@ export const loginuser = async (req:any,res:any) => {
     return res.status(500).json({ message: 'Failed to generate tokens' });
   }
   res.cookie('refreshToken', tokens.refreshToken, options);
+  redisClient.set(user.id, tokens.refreshToken, 'EX', 7 * 24 * 60 * 60); // Store refresh token in Redis with 7 days expiration
   return apiResponse(res, 200, 'Login successful', { user:user,accessToken: tokens.accessToken });
 
-
 }
+
