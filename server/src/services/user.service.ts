@@ -21,7 +21,6 @@ export class UserService {
     }
 
     static async createUser(user: any) {
-        console.log('Creating user:', user);
         const existingUser = await getUserByEmail(user.email);
         if (existingUser) {
             throw new Error('User already exists');
@@ -42,8 +41,7 @@ export class UserService {
 
         const accessToken = generateAccessToken(payload);
         const refreshToken = generateRefreshToken(payload);
-        redisClient.set(`session:${user.id}:${refreshToken}`, 'valid', 'EX', 3600);
-        return { accessToken, refreshToken };    
+        return {accessToken, refreshToken};    
     }
 
 
