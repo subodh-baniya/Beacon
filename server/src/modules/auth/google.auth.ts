@@ -24,6 +24,7 @@ passport.use(new GoogleStrategy({
         providerAccountId: profile.id,
         emailVerified: profile.emails[0].verified
     };
+
     UserService.createUser(user)
       .then((newUser) => {
         cb(null, newUser);

@@ -22,13 +22,14 @@ export class UserService {
 
     static async createUser(user: any) {
         const existingUser = await getUserByEmail(user.email);
-        if (existingUser) {
-            throw new Error('User already exists');
+        if(existingUser)  {
+            return existingUser; 
         }
         const newUser = await createUser(user);
         if (!newUser) {
             throw new Error('Failed to create user');
         }
+        console.log('New user created:', newUser);
         return newUser;
     }
 
