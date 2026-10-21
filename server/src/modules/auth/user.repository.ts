@@ -39,3 +39,8 @@ export const createUser=async (user:any) => { //later we can define a proper typ
         return newUser[0];
     });
 };
+
+export const deleteUserById = async (id: string) => {
+    return db.delete(users).where(eq(users.id, id));
+};
+

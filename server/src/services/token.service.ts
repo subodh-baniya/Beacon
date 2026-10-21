@@ -26,23 +26,7 @@ export function verifyToken(token: string): boolean {
         }
         }
 
-export function  refreshAccessToken(token: string){
-    if(!token){
-        throw new Error('Access token is required');
-    }
-    try{
-        const decoded = jwt.verify(token, process.env.JWT_SECRET as string) as { [key: string]: any };
-        const payload = { userId: decoded.userId, email: decoded.email };
-        const newAccessToken = generateAccessToken(payload);
-        return newAccessToken;
-    }catch(error:any){
-        throw new Error('Invalid refresh token',error.message);
-    }
-
-}
-
-
-export function refreshRefreshToken(token: string){
+export function refreshToken(token: string){
     if(!token){
         throw new Error('Refresh token is required');
     }
