@@ -5,7 +5,7 @@ const options = {
   httpOnly: true,
   secure: process.env.NODE_ENV === 'production',
   sameSite: 'strict',
-  maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days
+  maxAge: 7 * 24 * 60 * 60 * 1000 
 }
 export const loginuser = async (req:any,res:any) => {
     const user = req.user;
@@ -17,8 +17,29 @@ export const loginuser = async (req:any,res:any) => {
     return res.status(500).json({ message: 'Failed to generate tokens' });
   }
   res.cookie('refreshToken', tokens.refreshToken, options);
-  redisClient.set(user.id, tokens.refreshToken, 'EX', 7 * 24 * 60 * 60); // Store refresh token in Redis with 7 days expiration
+  redisClient.set(user.id, tokens.refreshToken, 'EX', 7 * 24 * 60 * 60); 
   return apiResponse(res, 200, 'Login successful', { user:user,accessToken: tokens.accessToken });
 
 }
+
+export const logoutUser = async (req:any,res:any) => {
+  const userId = req.user?.id;
+  if (!userId) {
+    return res.status(400).json({ message: 'User ID is required' });
+  }
+  await UserService.logout(userId);
+  res.clearCookie('refreshToken', options);
+  return apiResponse(res, 200, 'Logout successful');
+}
+
+export const deleteUser = async (req:any,res:any) => {
+  const userId = req.user?.id;
+  if (!userId) {
+    return res.status(400).json({ message: 'User ID is required' });
+  }
+  await UserService.deleteUser(userId);
+  res.clearCookie('refreshToken', options);
+  return apiResponse(res, 200, 'User deleted successfully');
+}
+
 

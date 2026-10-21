@@ -1,5 +1,5 @@
 import { redisClient } from "../config/redis.config.js";
-import { createUser, getUserByEmail, getUserById } from "../modules/auth/user.repository.js";
+import { createUser, deleteUserById, getUserByEmail, getUserById } from "../modules/auth/user.repository.js";
 import { generateAccessToken, generateRefreshToken } from "./token.service.js";
 
 export class UserService {
@@ -45,6 +45,13 @@ export class UserService {
         return {accessToken, refreshToken};    
     }
 
+    static async logout(userId: string) {
+        await redisClient.del(userId);
+    }
+
+    static async deleteUser(userId: string) {
+        await deleteUserById(userId);
+    }
 
 
 }
