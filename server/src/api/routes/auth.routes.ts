@@ -1,7 +1,8 @@
 import { Router } from "express";
 import '../../modules/auth/google.auth.js';
 import passport from "passport";
-import { loginuser } from "../controller/auth.controller.js";
+import { deleteUser, loginuser, logoutUser } from "../controller/auth.controller.js";
+import { authenticate } from "../../middleware/auth.middleware.js";
 
 const authRouter = Router();
 
@@ -16,6 +17,8 @@ authRouter.get('/google/callback',
   loginuser
 );
 
+authRouter.post('/logout', authenticate,logoutUser);
+authRouter.delete('/delete', authenticate, deleteUser);
 
 
 export default authRouter;
