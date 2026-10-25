@@ -6,6 +6,10 @@ export function authUrl() {
   return `${API_BASE}/api/v1/auth/google`
 }
 
+export function startGoogleLogin() {
+  window.location.assign(authUrl())
+}
+
 export async function api<T>(path: string, init?: RequestInit): Promise<T> {
   const request = () => fetch(`${API_BASE}/api/v1${path}`, {
     ...init,
