@@ -11,6 +11,9 @@ services:
     environment:
       PORT: 8000
       DB_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      REDIS_URL: redis://redis:6379
+    command: ["sh", "-c", "npm run db:migrate && npm run dev"]
     volumes:
       - ./server/src:/app/src 
     depends_on:
@@ -44,8 +47,6 @@ services:
   redis:
     image: redis:7.2.0
     container_name: Beacon-Redis
-    environment:
-      - ./server/.env
     ports:
       - "6379:6379"
     restart: always

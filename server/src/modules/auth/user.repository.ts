@@ -1,6 +1,6 @@
 import db from '../../config/db.connect.js';
 import { eq } from 'drizzle-orm';
-import { oauthAccounts, users } from '../../db/schema/users.js';
+import { oauthAccounts, users, workspaces } from '../../db/schema/users.js';
 
 export const getUserByEmail = async (email: string) => {
     const result=await db.select().from(users).where(eq(users.email, email));
@@ -42,5 +42,15 @@ export const createUser=async (user:any) => { //later we can define a proper typ
 
 export const deleteUserById = async (id: string) => {
     return db.delete(users).where(eq(users.id, id));
+};
+
+export const getWorkspaceForOwner = async (ownerId: string) => {
+    const result = await db.select().from(workspaces).where(eq(workspaces.ownerId, ownerId)).limit(1);
+    return result[0] ?? null;
+};
+
+export const createWorkspace = async (ownerId: string, name: string) => {
+    const result = await db.insert(workspaces).values({ ownerId, name }).returning();
+    return result[0];
 };
 

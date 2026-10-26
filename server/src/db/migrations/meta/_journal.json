@@ -10,6 +10,10 @@
       "breakpoints": true
     },
     {
+      "idx": 2,
+      "version": "7",
+      "when": 1792720000000,
+      "tag": "0002_workspace_profile",
       "idx": 1,
       "version": "7",
       "when": 1792513677380,
