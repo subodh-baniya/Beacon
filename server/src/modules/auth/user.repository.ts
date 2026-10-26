@@ -1,6 +1,7 @@
 import db from '../../config/db.connect.js';
 import { eq } from 'drizzle-orm';
-import { oauthAccounts, users, workspaces } from '../../db/schema/users.js';
+import { oauthAccounts, users } from '../../db/schema/users.js';
+import { workspaces } from '../../db/schema/workspace.js';
 
 export const getUserByEmail = async (email: string) => {
     const result=await db.select().from(users).where(eq(users.email, email));

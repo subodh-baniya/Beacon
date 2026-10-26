@@ -8,6 +8,13 @@
       "when": 1793012573774,
       "tag": "0000_clear_spot",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1793012917318,
+      "tag": "0001_spicy_songbird",
+      "breakpoints": true
     }
   ]
 }
