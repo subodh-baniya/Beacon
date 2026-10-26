@@ -5,16 +5,54 @@ import jwt from "jsonwebtoken";
 
 export class UserService {
 
-    static generateRefreshToken(payload: object): string {
-        return jwt.sign(payload, process.env.JWT_SECRET as string, { expiresIn: '1h' });
+    static async getUserById(userId: string) {
+          const user = await getUserById(userId);
+            if (!user) {
+                throw new Error('User not found');
+            }
+            return user;
     }
 
-    static generateAccessToken(payload: object): string {
-        return jwt.sign(payload, process.env.JWT_SECRET as string, { expiresIn: '15m' });
+    static async getUserByEmail(email: string) {
+        const user = await getUserByEmail(email);
+        if (!user) {
+            throw new Error('User not found');
+        }
+        return user;
     }
 
-    
+    static async createUser(user: any) {
+        const existingUser = await getUserByEmail(user.email);
+        if(existingUser)  {
+            return existingUser; 
+        }
+        const newUser = await createUser(user);
+        if (!newUser) {
+            throw new Error('Failed to create user');
+        }
+        console.log('New user created:', newUser);
+        return newUser;
+    }
 
+
+    static async loginSuccess(user: any) {
+        const payload = {
+            userId: user.id,
+            email: user.email
+        };
+
+        const accessToken = generateAccessToken(payload);
+        const refreshToken = generateRefreshToken(payload);
+        return {accessToken, refreshToken};    
+    }
+
+    static async logout(userId: string) {
+        await redisClient.del(userId);
+    }
+
+    static async deleteUser(userId: string) {
+        await deleteUserById(userId);
+    }
 
 
 }

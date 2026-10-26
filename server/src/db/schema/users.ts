@@ -15,7 +15,7 @@ export const users = pgTable(
       .primaryKey()
       .defaultRandom(),
 
-    username: varchar("username", { length: 50 }).unique(),
+    username: varchar("username", { length: 50 }),
 
     email: varchar("email", { length: 255 })
       .notNull(),

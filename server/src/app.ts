@@ -1,7 +1,6 @@
 import 'dotenv/config';
 import express from 'express';
 import cookieParser from 'cookie-parser';
-import session from 'express-session';
 import passport from 'passport';
 import cors from 'cors';
 import 'dotenv/config';
@@ -13,41 +12,20 @@ app.use(cors({
   credentials: true,
 }));
 
-app.use(session({
-  secret: process.env.SESSION_SECRET as string,
-  resave: false,
-  saveUninitialized: false,
-  cookie: {
-    secure: process.env.NODE_ENV === 'production',
-    httpOnly: true,
-    maxAge: 1000 * 60 * 60 * 24,
-  },
-}));
-
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(passport.initialize());
-app.use(passport.session());
+
 app.use(express.static('./public'));
 app.use(cookieParser());
 app.set('trust proxy', 1);
 
 import './config/redis.config.js';
-import './modules/auth/google.auth.js';
 
-app.get('/', (req, res) => {
-  res.send(`<a href="/auth/google">Login with Google</a>`);
-});
 
-app.get('/auth/google', passport.authenticate('google', { scope: ['profile', 'email'] }));
+import authRouter from './api/routes/auth.routes.js';
+app.use('/api/v1/auth', authRouter);
 
-app.get('/auth/google/callback',
-  passport.authenticate('google', { failureRedirect: '/login' }),
-  (req, res) => {
-    // Successful authentication, redirect home.
-    res.json({ message: 'Successfully authenticated with Google', user: req.user });
-  }
-);
 
 
 export default app;
