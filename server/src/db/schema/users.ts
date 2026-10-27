@@ -13,7 +13,7 @@ export const users = pgTable(
   {
     id: uuid("id")
       .primaryKey()
-      .defaultRandom().unique(),
+      .defaultRandom(),
 
     username: varchar("username", { length: 50 }),
 
@@ -47,7 +47,7 @@ export const oauthAccounts = pgTable(
   "oauth_accounts",
   {
     id: uuid("id")
-      .defaultRandom().primaryKey().unique(),
+      .defaultRandom().primaryKey(),
 
     userId: uuid("user_id")
       .notNull()

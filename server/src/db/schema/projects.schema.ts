@@ -1,0 +1,51 @@
+import {
+    pgTable,
+    text,
+    uuid,
+    varchar,
+    primaryKey,
+} from "drizzle-orm/pg-core";
+
+import { users } from "./users.js";
+import { userRoles } from "../enum.js";
+
+export const projects = pgTable("projects", {
+    id: uuid("id")
+        .primaryKey()
+        .defaultRandom(),
+
+    name: varchar("name", { length: 100 })
+        .notNull(),
+
+    description: text("description"),
+
+    ownerId: uuid("owner_id")
+        .notNull()
+        .references(() => users.id),
+});
+
+export const projectMembers = pgTable(
+    "project_members",
+    {
+        projectId: uuid("project_id")
+            .notNull()
+            .references(() => projects.id, {
+                onDelete: "cascade",
+            }),
+
+        userId: uuid("user_id")
+            .notNull()
+            .references(() => users.id, {
+                onDelete: "cascade",
+            }),
+
+        role: userRoles("role")
+            .notNull()
+            .default("member"),
+    },
+    (table) => [
+        primaryKey({
+            columns: [table.projectId, table.userId],
+        }),
+    ],
+);
