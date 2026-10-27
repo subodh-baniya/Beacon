@@ -1,5 +1,5 @@
 import { redisClient } from '../../config/redis.config.js';
-import { UserService } from '../../services/user.service.js';
+import { UserService } from '../../modules/auth/user.service.js';
 import { apiResponse } from '../../utils/apiResponse.js';
 import { asyncHandler } from '../../utils/asynchandler.js';
 const options = {

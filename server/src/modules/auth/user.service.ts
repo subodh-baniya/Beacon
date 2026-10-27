@@ -1,6 +1,6 @@
-import { redisClient } from "../config/redis.config.js";
-import { createUser, deleteUserById, getUserByEmail, getUserById} from "../modules/auth/user.repository.js";
-import { generateAccessToken, generateRefreshToken } from "./token.service.js";
+import { redisClient } from "../../config/redis.config.js";
+import { createUser, deleteUserById, getUserByEmail, getUserById} from "../auth/user.repository.js";
+import { generateAccessToken, generateRefreshToken } from "../../services/token.service.js";
 import jwt from "jsonwebtoken";
 
 export class UserService {
