@@ -15,6 +15,13 @@
       "when": 1793012917318,
       "tag": "0001_spicy_songbird",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1793116999339,
+      "tag": "0002_cultured_steel_serpent",
+      "breakpoints": true
     }
   ]
 }
