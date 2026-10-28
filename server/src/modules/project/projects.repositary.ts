@@ -3,10 +3,28 @@ import { projectMembers, projects } from "../../db/schema/projects.schema.js";
 import { and, eq } from "drizzle-orm";
 
 export const createProject =  (project: any) => {
-    return db.insert(projects).values({
-        name: project.name,
-        description: project.description,
-        ownerId: project.ownerId,
+    return db.transaction(async (tx) => {
+        const newProject = await tx.insert(projects).values({
+            name: project.name,
+            description: project.description,
+            ownerId: project.ownerId,
+        }).returning();
+
+        if(!newProject[0]) {
+            throw new Error('Failed to create project');
+        }
+
+        const newProjectMember = await tx.insert(projectMembers).values({
+            projectId: newProject[0].id,
+            memberUserId: project.ownerId,
+            role: 'owner',
+        }).returning();
+
+        if(!newProjectMember[0]) {
+            throw new Error('Failed to add owner as a member of the project');
+        }
+
+        return newProject[0];
     });
     
 }

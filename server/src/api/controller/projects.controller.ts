@@ -1,8 +1,6 @@
 import { ProjectService } from "../../modules/project/project.service.js";
 import { apiResponse } from "../../utils/apiResponse.js";
 
-
-
 export const  createProject =  (req: any, res: any) => {
     const ownerId = req.user?.id;
     if (!ownerId) {
@@ -63,3 +61,59 @@ export const updateProject = async (req: any, res: any) => {
     return apiResponse(res, 200, "Project updated successfully", updatedProject);
 }
 
+export const deleteProject = async (req: any, res: any) => {
+    const { id } = req.body;
+    const deletedProject = await ProjectService.deleteProject(id);
+    if (!deletedProject) {
+        return apiResponse(res, 404, "Project not found");
+    }
+    return apiResponse(res, 200, "Project deleted successfully", deletedProject);
+}
+
+export const getProjectsByOwnerId = async (req: any, res: any) => {
+    const ownerId = req.user?.id;
+    if (!ownerId) {
+        return apiResponse(res, 400, "Missing required field: ownerId");
+    }
+    const projects = await ProjectService.getProjectsByOwnerId(ownerId);
+    if (!projects) {
+        return apiResponse(res, 404, "No projects found for the given ownerId");
+    }
+    return apiResponse(res, 200, "Projects found", projects);
+}
+
+export const addMemberToProject = async (req: any, res: any) => {
+    const projectMember = req.body;
+    if (!projectMember.projectId || !projectMember.memberUserId || !projectMember.role) {
+        return apiResponse(res, 400, "Missing required fields: projectId, memberUserId, role");
+    }
+    const newMember = await ProjectService.addMemberToProject(projectMember);
+    if (!newMember) {
+        return apiResponse(res, 500, "Failed to add member to project");
+    }
+    return apiResponse(res, 201, "Member added to project successfully", newMember);
+}
+
+export const getProjectMembers = async (req: any, res: any) => {
+    const { projectId } = req.body;
+    if (!projectId) {
+        return apiResponse(res, 400, "Missing required field: projectId");
+    }
+    const members = await ProjectService.getProjectMembers(projectId);
+    if (!members) {
+        return apiResponse(res, 404, "No members found for the given projectId");
+    }
+    return apiResponse(res, 200, "Members found", members);
+}
+
+export const removeMemberFromProject = async (req: any, res: any) => {
+    const { projectId, memberUserId } = req.body;
+    if (!projectId || !memberUserId) {
+        return apiResponse(res, 400, "Missing required fields: projectId, memberUserId");
+    }
+    const removedMember = await ProjectService.removeMemberFromProject(projectId, memberUserId);
+    if (!removedMember) {
+        return apiResponse(res, 404, "Member not found in the project");
+    }
+    return apiResponse(res, 200, "Member removed from project successfully", removedMember);
+}
