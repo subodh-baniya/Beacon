@@ -13,13 +13,13 @@ export class ProjectService {
         return project;
     }
 
-    static async updateProject(project: any) {
-        const updatedProject = await updateProject(project);
+    static async updateProject(project: any, ownerId: string) {
+        const updatedProject = await updateProject(project, ownerId);
         return updatedProject;
     }
 
-    static async deleteProject(id: string) {
-        const deletedProject = await deleteProject(id);
+    static async deleteProject(id: string, ownerId: string) {
+        const deletedProject = await deleteProject(id, ownerId);
         return deletedProject;
     }
     static async getProjectsByOwnerId(ownerId: string) {

@@ -30,7 +30,8 @@ export const getProjectById =  (req: any, res: any) => {
 }
 
 export const updateProject = async (req: any, res: any) => {
-    const project = req.body;   
+    const project = req.body; 
+    const ownerId = req.user?.id;  
 
      if (!project.id) { 
         return apiResponse(res, 400, "Missing required id");
@@ -54,7 +55,7 @@ export const updateProject = async (req: any, res: any) => {
         project.description = existingProject.projects.description;
     }
 
-    const updatedProject = ProjectService.updateProject(project);
+    const updatedProject = ProjectService.updateProject(project, ownerId);
     if (!updatedProject) {
         return apiResponse(res, 404, "Project not found");
     }
@@ -63,7 +64,8 @@ export const updateProject = async (req: any, res: any) => {
 
 export const deleteProject = async (req: any, res: any) => {
     const { id } = req.body;
-    const deletedProject = await ProjectService.deleteProject(id);
+    const ownerId = req.user?.id;
+    const deletedProject = await ProjectService.deleteProject(id, ownerId);
     if (!deletedProject) {
         return apiResponse(res, 404, "Project not found");
     }
