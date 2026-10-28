@@ -1,0 +1,51 @@
+import db from "../../config/db.connect.js";
+import { projectMembers, projects } from "../../db/schema/projects.schema.js";
+import { and, eq } from "drizzle-orm";
+
+export const createProject =  (project: any) => {
+    return db.insert(projects).values({
+        name: project.name,
+        description: project.description,
+        ownerId: project.ownerId,
+    });
+}
+
+export const getProjectById =  (id: string) => {
+    return db.select().from(projects).innerJoin(projectMembers, eq(projects.ownerId, projectMembers.memberUserId)).where(eq(projects.id, id));
+}
+
+export const updateProject =  (id: string, project: any) => {
+    return db.update(projects).set({
+        name: project.name,
+        description: project.description,
+    }).where(eq(projects.id, id));
+}
+
+export const deleteProject = (id: string) => {
+    return db.delete(projects).where(eq(projects.id, id));
+}
+
+export const getProjectsByOwnerId =  (ownerId: string) => {
+    return db.select().from(projects).where(eq(projects.ownerId, ownerId));
+}
+
+export const addMemberToProject =  (projectMember: any) => {
+    return db.insert(projectMembers).values({
+        projectId: projectMember.projectId,
+        memberUserId: projectMember.memberUserId,
+        role: projectMember.role,
+    });
+}
+
+export const getProjectMembers = (projectId: string) => {
+    return db.select().from(projectMembers).where(eq(projectMembers.projectId, projectId));
+}
+
+export const removeMemberFromProject = (projectId: string, memberUserId: string) => {
+    return db.delete(projectMembers).where(and(
+        eq(projectMembers.projectId, projectId),
+        eq(projectMembers.memberUserId, memberUserId),
+    ));
+}
+
+

@@ -33,7 +33,7 @@ export const projectMembers = pgTable(
                 onDelete: "cascade",
             }),
 
-        userId: uuid("user_id")
+        memberUserId: uuid("member_user_id")
             .notNull()
             .references(() => users.id, {
                 onDelete: "cascade",
@@ -45,7 +45,7 @@ export const projectMembers = pgTable(
     },
     (table) => [
         primaryKey({
-            columns: [table.projectId, table.userId],
+            columns: [table.projectId, table.memberUserId],
         }),
     ],
 );
