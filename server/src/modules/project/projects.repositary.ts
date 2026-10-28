@@ -8,17 +8,18 @@ export const createProject =  (project: any) => {
         description: project.description,
         ownerId: project.ownerId,
     });
+    
 }
 
 export const getProjectById =  (id: string) => {
     return db.select().from(projects).innerJoin(projectMembers, eq(projects.ownerId, projectMembers.memberUserId)).where(eq(projects.id, id));
 }
 
-export const updateProject =  (id: string, project: any) => {
+export const updateProject =  (project: any) => {
     return db.update(projects).set({
         name: project.name,
         description: project.description,
-    }).where(eq(projects.id, id));
+    }).where(eq(projects.id, project.id));
 }
 
 export const deleteProject = (id: string) => {

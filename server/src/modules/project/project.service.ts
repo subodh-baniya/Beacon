@@ -13,8 +13,8 @@ export class ProjectService {
         return project;
     }
 
-    static async updateProject(id: string, project: any) {
-        const updatedProject = await updateProject(id, project);
+    static async updateProject(project: any) {
+        const updatedProject = await updateProject(project);
         return updatedProject;
     }
 

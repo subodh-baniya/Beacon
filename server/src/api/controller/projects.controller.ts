@@ -1,0 +1,65 @@
+import { ProjectService } from "../../modules/project/project.service.js";
+import { apiResponse } from "../../utils/apiResponse.js";
+
+
+
+export const  createProject =  (req: any, res: any) => {
+    const ownerId = req.user?.id;
+    if (!ownerId) {
+        return apiResponse(res, 400, "Missing required field: ownerId");
+    }
+    const project = req.body;
+    project.ownerId = ownerId;
+    if (!project.name || !project.description || !project.ownerId) {
+      return  apiResponse(res, 400, "Missing required fields: name, description, ownerId");
+    }
+
+    const newProject = ProjectService.createProject(project);
+    if (!newProject) {
+        return apiResponse(res, 500, "Failed to create project");
+    }
+    return apiResponse(res, 201, "Project created successfully", newProject);
+
+}
+
+export const getProjectById =  (req: any, res: any) => {
+    const { id } = req.body;
+    const project = ProjectService.getProjectById(id);
+    if (!project) {
+        return apiResponse(res, 404, "Project not found");
+    }
+    return apiResponse(res, 200, "Project found", project);
+}
+
+export const updateProject = async (req: any, res: any) => {
+    const project = req.body;   
+
+     if (!project.id) { 
+        return apiResponse(res, 400, "Missing required id");
+    }
+
+    const existingProjectResult = await ProjectService.getProjectById(project.id);
+    const existingProject = existingProjectResult[0];
+    if (!existingProject) {
+        return apiResponse(res, 404, "Project not found");
+    }
+
+    if(!project.name && !project.description) {
+        return apiResponse(res, 400, "At least one field (name or description) must be provided for update");
+    }
+
+    if (!project.name) {
+        project.name = existingProject.projects.name;
+    }
+
+    if (!project.description) {
+        project.description = existingProject.projects.description;
+    }
+
+    const updatedProject = ProjectService.updateProject(project);
+    if (!updatedProject) {
+        return apiResponse(res, 404, "Project not found");
+    }
+    return apiResponse(res, 200, "Project updated successfully", updatedProject);
+}
+
