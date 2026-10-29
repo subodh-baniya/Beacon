@@ -67,4 +67,16 @@ export const removeMemberFromProject = (projectId: string, memberUserId: string)
     )).returning();
 }
 
+export const updateMemberRole = (
+    projectId: string,
+    memberUserId: string,
+    newRole: "owner" | "member" | "supervisor",
+) => {
+    return db.update(projectMembers).set({
+        role: newRole,
+    }).where(and(
+        eq(projectMembers.projectId, projectId),
+        eq(projectMembers.memberUserId, memberUserId),
+    )).returning();
+}
 

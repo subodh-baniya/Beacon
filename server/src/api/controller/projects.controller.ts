@@ -120,3 +120,15 @@ export const removeMemberFromProject = asyncHandler(async (req: any, res: any) =
     }
     return apiResponse(res, 200, "Member removed from project successfully", removedMember);
 });
+
+export const updateProjectMemberRole = asyncHandler(async (req: any, res: any) => {
+    const { projectId, memberUserId, newRole } = req.body;
+    if (!projectId || !memberUserId || !newRole) {
+        return apiResponse(res, 400, "Missing required fields: projectId, memberUserId, newRole");
+    }
+    const updatedMember = await ProjectService.updateProjectMemberRole(projectId, memberUserId, newRole);
+    if (!updatedMember) {
+        return apiResponse(res, 404, "Member not found in the project");
+    }
+    return apiResponse(res, 200, "Member role updated successfully", updatedMember);
+});
