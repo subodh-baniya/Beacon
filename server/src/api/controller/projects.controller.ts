@@ -123,8 +123,17 @@ export const removeMemberFromProject = asyncHandler(async (req: any, res: any) =
 
 export const updateProjectMemberRole = asyncHandler(async (req: any, res: any) => {
     const { projectId, memberUserId, newRole } = req.body;
+    const ownerId = req.user?.userId;
     if (!projectId || !memberUserId || !newRole) {
         return apiResponse(res, 400, "Missing required fields: projectId, memberUserId, newRole");
+    }
+
+    const existingProject = await ProjectService.getProjectById(projectId);
+    if (!existingProject) {
+        return apiResponse(res, 404, "Project not found");
+    }
+    if (existingProject.projects.ownerId !== ownerId) {
+        return apiResponse(res, 403, "You are not authorized to update member roles for this project");
     }
     const updatedMember = await ProjectService.updateProjectMemberRole(projectId, memberUserId, newRole);
     if (!updatedMember) {
