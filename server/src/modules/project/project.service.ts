@@ -1,4 +1,4 @@
-import { addMemberToProject, createProject, deleteProject, getProjectById,getProjectMembers,getProjectsByOwnerId,removeMemberFromProject,updateProject } from "./projects.repositary.js";
+import { addMemberToProject, createProject, deleteProject, getProjectById,getProjectMembers,getProjectsByOwnerId,removeMemberFromProject,updateProject ,updateMemberRole} from "./projects.repositary.js";
 
 
 export class ProjectService {
@@ -41,6 +41,11 @@ export class ProjectService {
     static async removeMemberFromProject(projectId: string, memberUserId: string) {
         const removedMember = await removeMemberFromProject(projectId, memberUserId);
         return removedMember;
+    }
+
+    static async updateProjectMemberRole(projectId: string, memberUserId: string, newRole: "owner" | "member" | "supervisor") {
+        const updatedMember = await updateMemberRole(projectId, memberUserId, newRole);
+        return updatedMember;
     }
 
 
