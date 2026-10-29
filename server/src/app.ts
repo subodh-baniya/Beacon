@@ -26,6 +26,9 @@ import './config/redis.config.js';
 import authRouter from './api/routes/auth.routes.js';
 app.use('/api/v1/auth', authRouter);
 
+import { projectsRouter } from './api/routes/projects.routes.js';
+app.use('/api/v1/projects', projectsRouter);
+
 
 
 export default app;

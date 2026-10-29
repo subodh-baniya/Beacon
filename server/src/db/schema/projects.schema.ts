@@ -1,5 +1,6 @@
 import {
     pgTable,
+    pgEnum,
     text,
     uuid,
     varchar,
@@ -7,7 +8,12 @@ import {
 } from "drizzle-orm/pg-core";
 
 import { users } from "./users.js";
-import { userRoles } from "../enum.js";
+
+export const userRoles = pgEnum("user_roles", [
+    "owner",
+    "member",
+    "supervisor",
+]);
 
 export const projects = pgTable("projects", {
     id: uuid("id")

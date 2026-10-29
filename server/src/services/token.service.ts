@@ -5,7 +5,7 @@ export function generateRefreshToken(payload: object): string {
     if(!payload){
         throw new Error('Payload is required');
     }
-        return jwt.sign(payload, process.env.JWT_SECRET as string, { expiresIn: '1h' });
+        return jwt.sign(payload, process.env.JWT_SECRET as string, { expiresIn: '15d' });
 }
 export function generateAccessToken(payload: object): string {
     if(!payload){
@@ -39,7 +39,7 @@ export function refreshToken(token: string){
     }
 
     const payload = { userId: decoded.userId, email: decoded.email };
-    const newAccessToken = generateAccessToken(payload.userId);
+    const newAccessToken = generateAccessToken({userId: payload.userId});
     const newRefreshToken = generateRefreshToken(payload);
     redisClient.set(`session:${decoded.userId}:${newRefreshToken}`, 'valid', 'EX', 3600);
     redisClient.del(`session:${decoded.userId}:${token}`);

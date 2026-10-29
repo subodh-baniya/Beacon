@@ -1,6 +1,6 @@
 import { redisClient } from "../../config/redis.config.js";
 import { createUser, deleteUserById, getUserByEmail, getUserById} from "../auth/user.repository.js";
-import { generateAccessToken, generateRefreshToken } from "../../services/token.service.js";
+import { generateAccessToken, generateRefreshToken, refreshToken} from "../../services/token.service.js";
 import jwt from "jsonwebtoken";
 
 export class UserService {
@@ -41,7 +41,7 @@ export class UserService {
             email: user.email
         };
 
-        const accessToken = generateAccessToken(payload);
+        const accessToken = generateAccessToken({userId: payload.userId});
         const refreshToken = generateRefreshToken(payload);
         return {accessToken, refreshToken};    
     }
@@ -54,5 +54,10 @@ export class UserService {
         await deleteUserById(userId);
     }
 
+    static getrefreshedToken(refreshTokenValue: string) {
+        const {newAccessToken, newRefreshToken}= refreshToken(refreshTokenValue);
+        return {newAccessToken, newRefreshToken};
+    }
 
 }
+

@@ -3,26 +3,45 @@ import { projectMembers, projects } from "../../db/schema/projects.schema.js";
 import { and, eq } from "drizzle-orm";
 
 export const createProject =  (project: any) => {
-    return db.insert(projects).values({
-        name: project.name,
-        description: project.description,
-        ownerId: project.ownerId,
+    return db.transaction(async (tx) => {
+        const newProject = await tx.insert(projects).values({
+            name: project.name,
+            description: project.description,
+            ownerId: project.ownerId,
+        }).returning();
+
+        if(!newProject[0]) {
+            throw new Error('Failed to create project');
+        }
+
+        const newProjectMember = await tx.insert(projectMembers).values({
+            projectId: newProject[0].id,
+            memberUserId: project.ownerId,
+            role: 'owner',
+        }).returning();
+
+        if(!newProjectMember[0]) {
+            throw new Error('Failed to add owner as a member of the project');
+        }
+
+        return newProject[0];
     });
+    
 }
 
 export const getProjectById =  (id: string) => {
     return db.select().from(projects).innerJoin(projectMembers, eq(projects.ownerId, projectMembers.memberUserId)).where(eq(projects.id, id));
 }
 
-export const updateProject =  (id: string, project: any) => {
+export const updateProject =  (project: any, ownerId: string) => {
     return db.update(projects).set({
         name: project.name,
         description: project.description,
-    }).where(eq(projects.id, id));
+    }).where(and(eq(projects.id, project.id), eq(projects.ownerId, ownerId))).returning();
 }
 
-export const deleteProject = (id: string) => {
-    return db.delete(projects).where(eq(projects.id, id));
+export const deleteProject = (id: string,ownerId: string) => {
+    return db.delete(projects).where(and(eq(projects.id, id), eq(projects.ownerId, ownerId))).returning();
 }
 
 export const getProjectsByOwnerId =  (ownerId: string) => {
@@ -34,7 +53,7 @@ export const addMemberToProject =  (projectMember: any) => {
         projectId: projectMember.projectId,
         memberUserId: projectMember.memberUserId,
         role: projectMember.role,
-    });
+    }).returning();
 }
 
 export const getProjectMembers = (projectId: string) => {
@@ -45,7 +64,7 @@ export const removeMemberFromProject = (projectId: string, memberUserId: string)
     return db.delete(projectMembers).where(and(
         eq(projectMembers.projectId, projectId),
         eq(projectMembers.memberUserId, memberUserId),
-    ));
+    )).returning();
 }
 
 
