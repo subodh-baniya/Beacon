@@ -5,12 +5,13 @@ export class ProjectService {
 
     static async createProject(project: any) {
         const newProject = await createProject(project);
+        console.log('New project created in service:', newProject);
         return newProject;
     }
 
     static async getProjectById(id: string) {
         const project = await getProjectById(id);
-        return project;
+        return project[0];
     }
 
     static async updateProject(project: any, ownerId: string) {

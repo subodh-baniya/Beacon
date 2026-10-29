@@ -3,7 +3,7 @@ import {apiResponse} from '../utils/apiResponse.js';
 import{ asyncHandler }from '../utils/asynchandler.js';
 
 
-export const authenticate = asyncHandler(async (req: any, res: any, next: any) => {
+const authenticate = asyncHandler(async (req: any, res: any, next: any) => {
   const authHeader = req.headers.authorization;
 
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
@@ -20,3 +20,5 @@ export const authenticate = asyncHandler(async (req: any, res: any, next: any) =
     return apiResponse(res, 401, 'Invalid or expired token', {error: err.message});
   }
 });
+
+export default authenticate;

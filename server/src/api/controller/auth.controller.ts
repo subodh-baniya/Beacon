@@ -11,11 +11,11 @@ const options = {
 export const loginuser = asyncHandler(async (req:any,res:any) => {
     const user = req.user;
     if (!user) {
-        return res.status(401).json({ message: 'User not authenticated' });
+        return apiResponse(res, 400, 'User information is missing in the request');
     }
   const tokens = await UserService.loginSuccess(user);
   if (!tokens) {
-    return res.status(500).json({ message: 'Failed to generate tokens' });
+    return apiResponse(res, 500, 'Failed to generate tokens');
   }
   res.cookie('refreshToken', tokens.refreshToken, options);
   redisClient.set(user.id, tokens.refreshToken, 'EX', 7 * 24 * 60 * 60); 
@@ -24,9 +24,10 @@ export const loginuser = asyncHandler(async (req:any,res:any) => {
 })
 
 export const logoutUser = asyncHandler(async (req:any,res:any) => {
-  const userId = req.user?.id;
+  const userId = req.user?.userId;
+  console.log('Logging out user with ID:', userId);
   if (!userId) {
-    return res.status(400).json({ message: 'User ID is required' });
+    return apiResponse(res, 400, 'User ID is required');
   }
   await UserService.logout(userId);
   res.clearCookie('refreshToken', options);
@@ -34,13 +35,30 @@ export const logoutUser = asyncHandler(async (req:any,res:any) => {
 });
 
 export const deleteUser = asyncHandler(async (req:any,res:any) => {
-  const userId = req.user?.id;
+  const userId = req.user?.userId;
   if (!userId) {
-    return res.status(400).json({ message: 'User ID is required' });
+    return apiResponse(res, 400, 'User ID is required');
   }
   await UserService.deleteUser(userId);
   res.clearCookie('refreshToken', options);
   return apiResponse(res, 200, 'User deleted successfully');
+});
+
+export const refreshToken = asyncHandler(async (req:any,res:any) => {
+  const refreshToken = req.cookies.refreshToken;
+  if (!refreshToken) {
+    return apiResponse(res, 400, 'Refresh token is required');
+  }
+  try {
+    const tokens = UserService.getrefreshedToken(refreshToken);
+    if (!tokens) {
+      return res.status(401).json({ message: 'Invalid refresh token' });
+    }
+    res.cookie('refreshToken', tokens.newRefreshToken, options);
+    return apiResponse(res, 200, 'Token refreshed successfully', { accessToken: tokens.newAccessToken });
+  } catch (error:any) {
+    return res.status(401).json({ message: error.message });
+  }
 });
 
 

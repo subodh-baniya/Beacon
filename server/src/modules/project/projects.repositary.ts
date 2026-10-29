@@ -37,11 +37,11 @@ export const updateProject =  (project: any, ownerId: string) => {
     return db.update(projects).set({
         name: project.name,
         description: project.description,
-    }).where(and(eq(projects.id, project.id), eq(projects.ownerId, ownerId)));
+    }).where(and(eq(projects.id, project.id), eq(projects.ownerId, ownerId))).returning();
 }
 
 export const deleteProject = (id: string,ownerId: string) => {
-    return db.delete(projects).where(and(eq(projects.id, id), eq(projects.ownerId, ownerId)));
+    return db.delete(projects).where(and(eq(projects.id, id), eq(projects.ownerId, ownerId))).returning();
 }
 
 export const getProjectsByOwnerId =  (ownerId: string) => {
@@ -53,7 +53,7 @@ export const addMemberToProject =  (projectMember: any) => {
         projectId: projectMember.projectId,
         memberUserId: projectMember.memberUserId,
         role: projectMember.role,
-    });
+    }).returning();
 }
 
 export const getProjectMembers = (projectId: string) => {
@@ -64,7 +64,7 @@ export const removeMemberFromProject = (projectId: string, memberUserId: string)
     return db.delete(projectMembers).where(and(
         eq(projectMembers.projectId, projectId),
         eq(projectMembers.memberUserId, memberUserId),
-    ));
+    )).returning();
 }
 
 
