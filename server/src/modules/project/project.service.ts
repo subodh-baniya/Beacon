@@ -1,3 +1,4 @@
+import db from "../../config/db.connect.js";
 import { addMemberToProject, createProject, deleteProject, getProjectById,getProjectMembers,getProjectsByOwnerId,removeMemberFromProject,updateProject ,updateMemberRole} from "./projects.repositary.js";
 
 
@@ -28,10 +29,11 @@ export class ProjectService {
         return projects;
     }
 
-    static async addMemberToProject(projectMember: any) {
-        const newMember = await addMemberToProject(projectMember);
+    static async addMemberToProject(projectMember: any) { // this is only for now but be removed later and will be handled by invitation service
+        await db.transaction(async (tx) => {
+        const newMember = await addMemberToProject(tx,projectMember);
         return newMember;
-    }
+    })}
 
     static async getProjectMembers(projectId: string) {
         const members = await getProjectMembers(projectId);

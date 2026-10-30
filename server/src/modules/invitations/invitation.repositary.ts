@@ -13,10 +13,13 @@ export const getInvitationByTokenHash = async (tokenHash: string) => {
     return result[0];
 }
 
-export const updateInvitationStatus = async (tokenHash: string, status: "pending" | "accepted" | "revoked") => {
+export const updateInvitationStatus = async (invitationId: string,tokenHash: string, status: "pending" | "accepted" | "revoked") => {
     const result = await db.update(projectInvitations)
         .set({ status })
-        .where(eq(projectInvitations.tokenHash, tokenHash))
+        .where(and(
+            eq(projectInvitations.id, invitationId),
+            eq(projectInvitations.tokenHash, tokenHash)
+        ))
         .returning();
     return result[0];
 };
@@ -54,14 +57,17 @@ export const getInvitationsByProjectId = async (projectId: string) => {
         .where(eq(projectInvitations.projectId, projectId));
 };
 
-export const acceptInvitation = async (tx:any,tokenHash: string,invitationId: string) => {
+export const acceptInvitation = async (tx:any,tokenHash: string,invitationId: string,) => {
     const result = await tx.update(projectInvitations)
         .set({ status: "accepted",
                 acceptedAt: new Date()
          })
         .where(and(
             eq(projectInvitations.id, invitationId),
-            eq(projectInvitations.tokenHash, tokenHash)))
+            eq(projectInvitations.tokenHash, tokenHash),
+            eq(projectInvitations.status, "pending"),
+            gt(projectInvitations.expiresAt, new Date())
+        ))
         .returning();
     return result[0];
 }
