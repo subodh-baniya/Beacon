@@ -48,8 +48,8 @@ export const getProjectsByOwnerId =  (ownerId: string) => {
     return db.select().from(projects).where(eq(projects.ownerId, ownerId));
 }
 
-export const addMemberToProject =  (projectMember: any) => {
-    return db.insert(projectMembers).values({
+export const addMemberToProject =  (tx:any,projectMember: any) => {
+    return tx.insert(projectMembers).values({
         projectId: projectMember.projectId,
         memberUserId: projectMember.memberUserId,
         role: projectMember.role,
