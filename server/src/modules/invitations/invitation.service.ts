@@ -35,13 +35,35 @@ export class Invitationservice{
         return updatedInvitation;
     }
 
-    static async acceptInvitation(tokenHash: string,invitationId: string,project:any) {
-     return await db.transaction(async (tx) => {
-        await acceptInvitation(tx,tokenHash,invitationId);
-        const newMember = await addMemberToProject(tx,project);
+    static async acceptInvitation(
+    tokenHash: string,
+    invitationId: string,
+    user: { id: string; email: string }
+) {
+    return await db.transaction(async (tx) => {
+        const invitation = await acceptInvitation(
+            tx,
+            tokenHash,
+            invitationId
+        );
+
+        if (!invitation) {
+            throw new Error("Invalid, expired, or already used invitation");
+        }
+
+        if (invitation.email.toLowerCase() !== user.email.toLowerCase() ) {
+            throw new Error("This invitation belongs to another email address");
+        }
+
+        const newMember = await addMemberToProject(tx, {
+            projectId: invitation.projectId,
+            memberUserId: user.id,
+            role: invitation.role
+        });
+
         return newMember;
-      });
-    }
+    });
+}
 
     static async getPendingInvitation(projectId: string, email: string) {
         const pendingInvitations = await getPendingInvitation(projectId, email);

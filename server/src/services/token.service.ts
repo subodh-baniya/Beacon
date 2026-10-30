@@ -40,7 +40,7 @@ export function refreshToken(token: string){
     }
 
     const payload = { userId: decoded.userId, email: decoded.email };
-    const newAccessToken = generateAccessToken({userId: payload.userId});
+    const newAccessToken = generateAccessToken({payload});
     const newRefreshToken = generateRefreshToken(payload);
     redisClient.set(`session:${decoded.userId}:${newRefreshToken}`, 'valid', 'EX', 3600);
     redisClient.del(`session:${decoded.userId}:${token}`);
