@@ -1,5 +1,6 @@
 import jwt from 'jsonwebtoken';
 import { redisClient } from '../config/redis.config.js';
+import crypto from "node:crypto";
 
 export function generateRefreshToken(payload: object): string {
     if(!payload){
@@ -46,6 +47,21 @@ export function refreshToken(token: string){
     return { newRefreshToken, newAccessToken };
 
 }
+
+
+export const generateInvitationToken = () => {
+    const token = crypto.randomBytes(32).toString("hex");
+
+    const tokenHash = crypto
+        .createHash("sha256")
+        .update(token)
+        .digest("hex");
+
+    return {
+        token,
+        tokenHash,
+    };
+};
 
     
 
