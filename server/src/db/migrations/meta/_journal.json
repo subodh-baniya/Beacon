@@ -29,6 +29,13 @@
       "when": 1793266281430,
       "tag": "0003_elite_katie_power",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1793336471639,
+      "tag": "0004_burly_songbird",
+      "breakpoints": true
     }
   ]
 }
