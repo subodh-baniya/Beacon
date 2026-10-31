@@ -33,6 +33,7 @@ export const createInvitation = asyncHandler(async (req: any, res: any) => {
 
     await EmailService.sendInvitationEmail({
         email: invitation.email,
+        projectName: invitation.projectName,
         invitationId: invitation.id,
         token,
         expiresAt: invitation.expiresAt,
@@ -124,7 +125,7 @@ export const acceptInvitation = asyncHandler(async (req: any, res: any) => {
 
     await EmailService.sendInvitationAcceptedEmail({
         email: result.invitation.email,
-        projectId: result.invitation.projectId,
+        projectName: result.invitation.projectName,
     });
 
     return apiResponse(res, 200, "Invitation accepted successfully", result.member);

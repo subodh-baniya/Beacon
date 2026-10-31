@@ -1,11 +1,25 @@
 import  db  from '../../config/db.connect.js';
 import { projectInvitations} from '../../db/schema/invitation.schema.js';
+import { projects } from '../../db/schema/projects.schema.js';
 import { eq ,and,gt} from 'drizzle-orm';
 
 export const createInvitation = async (invitation: any) => {
-    return db.insert(projectInvitations)
+    const result = await db.insert(projectInvitations)
         .values(invitation)
         .returning();
+    const createdInvitation = result[0];
+    if (!createdInvitation) {
+        throw new Error("Failed to create invitation");
+    }
+
+    const project = await db.select({ name: projects.name })
+        .from(projects)
+        .where(eq(projects.id, createdInvitation.projectId));
+    if (!project[0]) {
+        throw new Error("Project not found for invitation");
+    }
+
+    return [{ ...createdInvitation, projectName: project[0].name }];
 };
 
 export const getInvitationByTokenHash = async (tokenHash: string) => {
@@ -69,7 +83,19 @@ export const acceptInvitation = async (tx:any,tokenHash: string,invitationId: st
             gt(projectInvitations.expiresAt, new Date())
         ))
         .returning();
-    return result[0];
+    const acceptedInvitation = result[0];
+    if (!acceptedInvitation) {
+        return acceptedInvitation;
+    }
+
+    const project = await tx.select({ name: projects.name })
+        .from(projects)
+        .where(eq(projects.id, acceptedInvitation.projectId));
+    if (!project[0]) {
+        throw new Error("Project not found for invitation");
+    }
+
+    return { ...acceptedInvitation, projectName: project[0].name };
 }
 
 export const updateInvitationtokenhash = async (id: string, tokenhash: any) => {
@@ -79,4 +105,3 @@ export const updateInvitationtokenhash = async (id: string, tokenhash: any) => {
         .returning();
     return result[0];
 };
-
