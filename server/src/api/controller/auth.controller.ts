@@ -50,7 +50,7 @@ export const refreshToken = asyncHandler(async (req:any,res:any) => {
     return apiResponse(res, 400, 'Refresh token is required');
   }
   try {
-    const tokens = UserService.getrefreshedToken(refreshToken);
+    const tokens = await UserService.getrefreshedToken(refreshToken);
     if (!tokens) {
       return res.status(401).json({ message: 'Invalid refresh token' });
     }

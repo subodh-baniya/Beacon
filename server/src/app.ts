@@ -29,6 +29,8 @@ app.use('/api/v1/auth', authRouter);
 import { projectsRouter } from './api/routes/projects.routes.js';
 app.use('/api/v1/projects', projectsRouter);
 
+import { invitationRouter } from './api/routes/invitation.routes.js';
+app.use('/api/v1/invitations', invitationRouter);
 
 
 export default app;
