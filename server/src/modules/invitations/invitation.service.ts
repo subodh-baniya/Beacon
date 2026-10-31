@@ -61,7 +61,7 @@ export class Invitationservice{
             role: invitation.role
         });
 
-        return newMember;
+        return { invitation, member: newMember };
     });
 }
 
