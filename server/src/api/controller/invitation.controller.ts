@@ -1,4 +1,5 @@
 import { Invitationservice } from "../../modules/invitations/invitation.service.js";
+import { EmailService } from "../../services/email.service.js";
 import { generateInvitationToken, hashToken } from "../../services/token.service.js";
 import { apiResponse } from "../../utils/apiResponse.js";
 import { asyncHandler } from "../../utils/asynchandler.js";
@@ -7,7 +8,7 @@ const invitationRoles = ["member", "supervisor"] as const;
 const invitationStatuses = ["pending", "accepted", "revoked"] as const;
 
 export const createInvitation = asyncHandler(async (req: any, res: any) => {
-    const { projectId, email, role, expiresAt } = req.body;
+    const { projectId, email, role} = req.body;
     const invitedBy = req.user?.userId;
 
     if (!projectId || !email || !role || !invitedBy) {
@@ -18,10 +19,7 @@ export const createInvitation = asyncHandler(async (req: any, res: any) => {
         return apiResponse(res, 400, "Invalid invitation role");
     }
 
-    const expiration = expiresAt ? new Date(expiresAt) : new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
-    if (Number.isNaN(expiration.getTime()) || expiration <= new Date()) {
-        return apiResponse(res, 400, "expiresAt must be a valid future date");
-    }
+    const expiration = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
 
     const { token, tokenHash } = generateInvitationToken();
     const invitation = await Invitationservice.createInvitation({
@@ -31,6 +29,13 @@ export const createInvitation = asyncHandler(async (req: any, res: any) => {
         tokenHash,
         invitedBy,
         expiresAt: expiration,
+    });
+
+    await EmailService.sendInvitationEmail({
+        email: invitation.email,
+        invitationId: invitation.id,
+        token,
+        expiresAt: invitation.expiresAt,
     });
 
     return apiResponse(res, 201, "Invitation created successfully", {
@@ -111,12 +116,18 @@ export const acceptInvitation = asyncHandler(async (req: any, res: any) => {
         return apiResponse(res, 400, "Missing required invitation or user information");
     }
 
-    const member = await Invitationservice.acceptInvitation(
+    const result = await Invitationservice.acceptInvitation(
         hashToken(token),
         id,
         { id: user.userId, email: user.email },
     );
-    return apiResponse(res, 200, "Invitation accepted successfully", member);
+
+    await EmailService.sendInvitationAcceptedEmail({
+        email: result.invitation.email,
+        projectId: result.invitation.projectId,
+    });
+
+    return apiResponse(res, 200, "Invitation accepted successfully", result.member);
 });
 
 export const deleteInvitation = asyncHandler(async (req: any, res: any) => {
