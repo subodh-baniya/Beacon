@@ -2,6 +2,7 @@ import nodemailer from "nodemailer";
 
 type InvitationEmailInput = {
     email: string;
+    projectName: string;
     invitationId: string;
     token: string;
     expiresAt: Date;
@@ -9,7 +10,7 @@ type InvitationEmailInput = {
 
 type InvitationAcceptedEmailInput = {
     email: string;
-    projectId: string;
+    projectName: string;
 };
 
 const getTransporter = () => {
@@ -49,6 +50,7 @@ const getClientUrl = () => {
 export const EmailService = {
     async sendInvitationEmail({
         email,
+        projectName,
         invitationId,
         token,
         expiresAt,
@@ -60,14 +62,14 @@ export const EmailService = {
         await getTransporter().sendMail({
             from: getSender(),
             to: email,
-            subject: "You have been invited to join a project",
+            subject: `You have been invited to join ${projectName}`,
             text: [
-                "You have been invited to join a project.",
+                `You have been invited to join the project "${projectName}".`,
                 `Accept your invitation: ${invitationUrl.toString()}`,
                 `This invitation expires on ${expiresAt.toISOString()}.`,
             ].join("\n\n"),
             html: `
-                <p>You have been invited to join a project.</p>
+                <p>You have been invited to join the project <strong>${projectName}</strong>.</p>
                 <p><a href="${invitationUrl.toString()}">Accept invitation</a></p>
                 <p>This invitation expires on ${expiresAt.toISOString()}.</p>
             `,
@@ -76,14 +78,14 @@ export const EmailService = {
 
     async sendInvitationAcceptedEmail({
         email,
-        projectId,
+        projectName,
     }: InvitationAcceptedEmailInput) {
         await getTransporter().sendMail({
             from: getSender(),
             to: email,
             subject: "Invitation accepted",
-            text: `Your invitation for project ${projectId} was accepted.`,
-            html: `<p>Your invitation for project <strong>${projectId}</strong> was accepted.</p>`,
+            text: `Your invitation for project "${projectName}" was accepted.`,
+            html: `<p>Your invitation for project <strong>${projectName}</strong> was accepted.</p>`,
         });
     },
 };

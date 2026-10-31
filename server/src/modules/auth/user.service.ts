@@ -54,8 +54,8 @@ export class UserService {
         await deleteUserById(userId);
     }
 
-    static getrefreshedToken(refreshTokenValue: string) {
-        const {newAccessToken, newRefreshToken}= refreshToken(refreshTokenValue);
+    static async getrefreshedToken(refreshTokenValue: string) {
+        const {newRefreshToken, newAccessToken}= await refreshToken(refreshTokenValue);
         return {newAccessToken, newRefreshToken};
     }
 
