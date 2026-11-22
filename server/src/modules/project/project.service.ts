@@ -30,7 +30,7 @@ export class ProjectService {
     }
 
     static async addMemberToProject(projectMember: any) { // this is only for now but be removed later and will be handled by invitation service
-        await db.transaction(async (tx) => {
+        return await db.transaction(async (tx) => {
         const newMember = await addMemberToProject(tx,projectMember);
         return newMember;
     })}
