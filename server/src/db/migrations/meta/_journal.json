@@ -36,6 +36,13 @@
       "when": 1793336471639,
       "tag": "0004_burly_songbird",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1795491327067,
+      "tag": "0005_brown_giant_man",
+      "breakpoints": true
     }
   ]
 }
