@@ -28,8 +28,16 @@ googleOAuthRouter.get(
   authenticate,
   asyncHandler(async (req: any, res: any) => {
     const { projectId } = req.params;
-    const userId = req.user.userId;
-    await requireProjectRole(userId, projectId, ["owner", "supervisor"]);
+    if(!projectId){
+      return res.status(400).json({ message: "Project ID is required" });
+    }
+    const userId = req.user?.userId;
+    console.log("User ID:", userId, "Project ID:", projectId, "Request User:", req.user);
+    if(!userId){
+      return res.status(400).json({ message: "User ID is required",user:req.user });
+    }
+
+    await requireProjectRole(userId, projectId, ["owner", "supervisor","member"]);
 
     const state = crypto.randomBytes(32).toString("hex");
     await db.delete(googleOAuthStates).where(lt(googleOAuthStates.expiresAt, new Date()));
@@ -44,7 +52,7 @@ googleOAuthRouter.get(
     const url = client.generateAuthUrl({
       access_type: "offline",
       include_granted_scopes: true,
-      prompt: "select_account consent",
+      prompt: "consent",
       scope: GOOGLE_SCOPES,
       state,
     });
@@ -74,7 +82,7 @@ googleOAuthRouter.get(
     }
     if (!code) throw new IntegrationAccessError(400, "Google did not return an authorization code");
 
-    await requireProjectRole(pending.userId, pending.projectId, ["owner", "supervisor"]);
+    await requireProjectRole(pending.userId, pending.projectId, ["owner", "supervisor","member"]);
     const client = createGoogleOAuthClient();
     const { tokens } = await client.getToken(code);
     if (!tokens.access_token) {
