@@ -25,8 +25,11 @@ export const googleResourceType = pgEnum("google_resource_type", [
 ]);
 
 export const projectGoogleConnections = pgTable("project_google_connections", {
+
+  project_google_connection_id:uuid("id")
+  .primaryKey().notNull().defaultRandom(),
+
   projectId: uuid("project_id")
-    .primaryKey()
     .references(() => projects.id, { onDelete: "cascade" }),
 
   connectedBy: uuid("connected_by")
@@ -48,7 +51,14 @@ export const projectGoogleConnections = pgTable("project_google_connections", {
   updatedAt: timestamp("updated_at", { withTimezone: true })
     .notNull()
     .defaultNow(),
-});
+},
+  (table) => [
+    unique("project_google_connection_unique").on(
+      table.projectId,
+      table.googleAccountId,
+    ),
+  ],
+  );
 
 export const projectGoogleResources = pgTable(
   "project_google_resources",
