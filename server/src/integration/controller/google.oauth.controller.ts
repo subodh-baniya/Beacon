@@ -1,7 +1,6 @@
 import  {asyncHandler}  from "../../utils/asynchandler.js";
 import { createGoogleOAuthClient, encryptGoogleToken, decryptGoogleToken,GOOGLE_SCOPES } from "../services/google.services.client.js"
 import { requireProjectRole } from "../services/google.services.access.js";
-import { googleOAuthStates, projectGoogleConnections } from "../../db/schema/google-integration.schema.js";
 import crypto from "node:crypto";
 import { insertGoogleOauthState, deleteExpiredGoogleOauthStates,deleteGoogleOauthState } from "../repositary/googleOauthState.repositary.js";
 import { apiResponse } from "../../utils/apiResponse.js";
@@ -10,7 +9,7 @@ import { getUniqueProjectConnections, insertOrUpdateProjectConnection } from "..
 
 
 export const connectGoogleAccount=asyncHandler(async(req:any, res:any) => {
-const { projectId } = req.params;
+const { projectId,purpose } = req.params;
     if(!projectId){
       return res.status(400).json({ message: "Project ID is required" });
     }
@@ -33,6 +32,7 @@ const { projectId } = req.params;
       prompt: "consent",
       scope: GOOGLE_SCOPES,
       state,
+      purpose
     });
     return apiResponse(res, 200, `Google OAuth URL generated`,{ url });
 })
@@ -41,7 +41,7 @@ const { projectId } = req.params;
 export const callback=asyncHandler(async(req:any, res:any) => {
     const state = String(req.query.state ?? "");
     const code = String(req.query.code ?? "");
-    const purpose=req.body;
+    const {purpose}= req.query;
     if (!code){
     return apiResponse(res, 400, `Authorization code is required`,{});
     }
@@ -59,6 +59,8 @@ export const callback=asyncHandler(async(req:any, res:any) => {
     return apiResponse(res, 400, `Failed to retrieve OAuth tokens`,{});
     }
 
+     client.setCredentials(tokens);
+
     const profile = await google.oauth2({ version: "v2", auth: client }).userinfo.get();
     const accountId = profile.data.id;
     const email = profile.data.email;
@@ -66,6 +68,7 @@ export const callback=asyncHandler(async(req:any, res:any) => {
     if(!accountId || !email){
     return apiResponse(res, 400, `Failed to retrieve user information`,{});
     }
+   
 
     const [previous]= await getUniqueProjectConnections(pending.projectId, accountId);
     
