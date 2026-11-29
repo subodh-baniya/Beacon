@@ -32,8 +32,8 @@ app.use('/api/v1/projects', projectsRouter);
 import { invitationRouter } from './api/routes/invitation.routes.js';
 app.use('/api/v1/invitations', invitationRouter);
 
-import { googleOAuthRouter } from './integration/google.oauth.routes.js';
-app.use('/api/v1/integrations/google', googleOAuthRouter);
+import { googleRouter}  from './integration/routes/google.oauth.routes.js';
+app.use('/api/v1/integrations/google', googleRouter);
 
 
 export default app;

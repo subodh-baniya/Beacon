@@ -51,7 +51,12 @@ export const projectGoogleConnections = pgTable("project_google_connections", {
     .default(sql`'{}'::text[]`),
 
   status: googleConnectionStatus("status").notNull().default("connected"),
-  purpose: purposeForIntegration("purpose").notNull().default("all"),
+  
+  purpose: purposeForIntegration("purpose")
+  .array()
+  .notNull()
+  .default(sql`ARRAY['all']::purpose_type[]`),
+    
   updatedAt: timestamp("updated_at", { withTimezone: true })
     .notNull()
     .defaultNow(),
