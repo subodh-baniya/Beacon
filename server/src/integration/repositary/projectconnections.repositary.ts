@@ -45,3 +45,18 @@ export const insertOrUpdateProjectConnection = async (connectionData: any) => {
     }).returning();
 }
   
+export const getProjectConnectionStatus = async (projectId: string, accountId: string) => {
+  return await db.select({
+       email: projectGoogleConnections.googleEmail,
+      status: projectGoogleConnections.status,
+      scopes: projectGoogleConnections.scopes,
+      updatedAt: projectGoogleConnections.updatedAt,
+    })
+    .from(projectGoogleConnections)
+    .where(
+      and(
+        eq(projectGoogleConnections.projectId, projectId),
+        eq(projectGoogleConnections.googleAccountId, accountId),
+      ),
+    );
+}

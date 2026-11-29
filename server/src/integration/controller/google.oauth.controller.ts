@@ -5,7 +5,7 @@ import crypto from "node:crypto";
 import { insertGoogleOauthState, deleteExpiredGoogleOauthStates,deleteGoogleOauthState } from "../repositary/googleOauthState.repositary.js";
 import { apiResponse } from "../../utils/apiResponse.js";
 import { google } from "googleapis";
-import { getUniqueProjectConnections, insertOrUpdateProjectConnection } from "../repositary/projectconnections.repositary.js";
+import { getProjectConnectionStatus, getUniqueProjectConnections, insertOrUpdateProjectConnection } from "../repositary/projectconnections.repositary.js";
 
 
 export const connectGoogleAccount=asyncHandler(async(req:any, res:any) => {
@@ -114,5 +114,18 @@ export const callback=asyncHandler(async(req:any, res:any) => {
     updatedAt: inserted.updatedAt,
   },
 });
+})
+
+export const getStatusOfConnection=asyncHandler(async(req:any, res:any)=>{
+    const { projectId, googleAccountId } = req.params;
+    const { userId } = req.user;
+    await requireProjectRole(userId, projectId, ["owner", "supervisor","member"]);
+    const status = await getProjectConnectionStatus(projectId, googleAccountId);
+    if (!status) {
+      return apiResponse(res, 404, `Connection not found`,{});
+    }
+    return apiResponse(res, 200, `Connection status retrieved successfully`, {
+      data: status,
+    });
 
 })
