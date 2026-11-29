@@ -1,0 +1,47 @@
+import db from "../../config/db.connect.js"
+import { projectGoogleConnections } from "../../db/schema/google-integration.schema.js";
+import { eq ,and} from "drizzle-orm";
+import { GOOGLE_SCOPES } from "../google.client.js";
+
+export const getUniqueProjectConnections = async (projectId: string,accountId: string) => {
+  return await db
+  .select()
+  .from(projectGoogleConnections)
+  .where(
+    and(
+      eq(projectGoogleConnections.projectId, projectId),
+      eq(projectGoogleConnections.googleAccountId, accountId),
+    ),
+  );
+}
+
+export const insertOrUpdateProjectConnection = async (connectionData: any) => {
+    return await db.insert(projectGoogleConnections).values({
+      projectId: connectionData.projectId,
+      connectedBy: connectionData.connectedBy,
+      googleAccountId: connectionData.googleAccountId,
+      googleEmail: connectionData.googleEmail ?? null,
+      accessToken: null,
+      encryptedRefreshToken:connectionData.encryptedRefreshToken,
+      tokenExpiry: null,
+      purpose: connectionData.purpose,
+      scopes: connectionData.scopes,
+      status: "connected",
+      updatedAt: new Date(),
+    }).onConflictDoUpdate({
+      target: [projectGoogleConnections.projectId,projectGoogleConnections.googleAccountId],
+      set: {
+        connectedBy: connectionData.connectedBy,
+        googleAccountId: connectionData.googleAccountId,
+        googleEmail: connectionData.googleEmail ?? null,
+        accessToken: null,
+        encryptedRefreshToken: connectionData.encryptedRefreshToken,
+        tokenExpiry: null,
+        purpose: connectionData.purpose,
+        scopes: connectionData.scopes,
+        status: "connected",
+        updatedAt: new Date(),
+      },
+    }).returning();
+}
+  
