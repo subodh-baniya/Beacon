@@ -41,7 +41,7 @@ export class UserService {
             email: user.email
         };
 
-        const accessToken = generateAccessToken({payload});
+        const accessToken = generateAccessToken(payload);
         const refreshToken = generateRefreshToken(payload);
         return {accessToken, refreshToken};    
     }
