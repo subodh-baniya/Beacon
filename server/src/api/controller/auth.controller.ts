@@ -1,5 +1,6 @@
 import { redisClient } from '../../config/redis.config.js';
 import { UserService } from '../../modules/auth/user.service.js';
+import { hashToken } from '../../services/token.service.js';
 import { apiResponse } from '../../utils/apiResponse.js';
 import { asyncHandler } from '../../utils/asynchandler.js';
 const options = {
@@ -19,7 +20,27 @@ export const loginuser = asyncHandler(async (req:any,res:any) => {
   }
   res.cookie('refreshToken', tokens.refreshToken, options);
   redisClient.set(user.id, tokens.refreshToken, 'EX', 7 * 24 * 60 * 60); 
-  return apiResponse(res, 200, 'Login successful', { user:user,accessToken: tokens.accessToken });
+  const code=hashToken(tokens.accessToken);
+  redisClient.set(`accessToken:${code}:${user.id}`, tokens.accessToken, 'EX', 15 * 60);
+  // return apiResponse(res, 200, 'Login successful', { user:user,accessToken: tokens.accessToken,successUrl:`${process.env.CLIENT_URL}/dashboard` });
+ res.redirect(`${process.env.CLIENT_URL}/dashboard?accessToken=${code}?userId=${user.id}`);
+
+})
+
+export const getAccessToken = asyncHandler(async (req:any,res:any) => {
+  const userId=req.query.userId as string;
+  const code=req.query.accessToken as string;
+  if (!code) {
+    return apiResponse(res, 400, 'Authorization code is required');
+  }
+  if (!userId) {
+    return apiResponse(res, 400, 'User ID is required');
+  }
+  const accessToken = await redisClient.get(`accessToken:${code}:${userId}`);
+  if (!accessToken) {
+    return apiResponse(res, 404, 'Access token not found or expired');
+  }
+  return apiResponse(res, 200, 'Access token retrieved successfully', { accessToken });
 
 })
 

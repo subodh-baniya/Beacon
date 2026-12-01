@@ -13,7 +13,7 @@ const { projectId,purpose } = req.params;
     if(!projectId){
       return res.status(400).json({ message: "Project ID is required" });
     }
-    const userId = req.user?.payload.userId;
+    const userId = req.user?.userId;
     console.log("User ID:", userId, "Project ID:", projectId, "Request User:", req.user);
     if(!userId){
       return res.status(400).json({ message: "User ID is required",user:req.user });

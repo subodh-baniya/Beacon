@@ -42,7 +42,7 @@ export async function refreshToken(token: string) {
     const payload = { userId: decoded.userId, email: decoded.email };
     const newAccessToken = generateAccessToken(payload);
     const newRefreshToken = generateRefreshToken(payload);
-    await redisClient.set(`session:${decoded.userId}:${newRefreshToken}`, 'valid', 'EX', 3600);
+    await redisClient.set(`session:${decoded.userId}:${newRefreshToken}`, 'valid', 'EX', 15 * 24 * 60 * 60);
     await redisClient.del(`session:${decoded.userId}:${token}`);
     return { newRefreshToken, newAccessToken };
 
