@@ -42,7 +42,7 @@ function ProjectDetailsPage() {
   return <div className="space-y-7">
     <Link to="/projects" className="inline-flex items-center gap-2 text-sm font-medium text-slate-500 hover:text-slate-800"><ArrowLeft size={16} />All projects</Link>
     {isLoading ? <div role="status" className="rounded-xl border border-slate-200 bg-white px-5 py-12 text-center text-sm text-slate-500">Loading project…</div> : error ? <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-5 py-4 text-sm text-rose-800">{error}</div> : !project ? <div className="rounded-xl border border-slate-200 bg-white px-5 py-12 text-center"><h2 className="font-semibold text-slate-800">Project not found</h2><p className="mt-1 text-sm text-slate-500">This project isn’t in the projects returned for your account.</p></div> : <>
-      <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm shadow-slate-900/[0.02] sm:p-8">
+      <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm shadow-slate-900/2 sm:p-8">
         <p className="text-sm font-medium text-emerald-700">Project</p>
         <h2 className="mt-2 text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">{project.name}</h2>
         <p className="mt-3 max-w-3xl whitespace-pre-wrap text-sm leading-6 text-slate-600">{project.description || 'No description provided.'}</p>
