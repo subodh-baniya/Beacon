@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { exchangeAccessCode } from '../services/auth.service'
+import { ACCESS_TOKEN_KEY, AUTH_EXPIRED_EVENT, TOKEN_REFRESHED_EVENT } from '../services/api'
 import { AuthContext } from './auth-context'
 
-const ACCESS_TOKEN_KEY = 'beacon.accessToken'
 const USER_ID_KEY = 'beacon.userId'
 
 function readCallbackCredentials(): { code: string; userId: string } | null {
@@ -41,6 +41,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setError(exchangeError instanceof Error ? exchangeError.message : 'Could not complete sign-in.')
       })
       .finally(() => setIsLoading(false))
+  }, [])
+
+  useEffect(() => {
+    function handleTokenRefreshed(): void {
+      setAccessToken(sessionStorage.getItem(ACCESS_TOKEN_KEY))
+    }
+
+    function handleAuthExpired(): void {
+      sessionStorage.removeItem(ACCESS_TOKEN_KEY)
+      sessionStorage.removeItem(USER_ID_KEY)
+      setAccessToken(null)
+      setUserId(null)
+    }
+
+    window.addEventListener(TOKEN_REFRESHED_EVENT, handleTokenRefreshed)
+    window.addEventListener(AUTH_EXPIRED_EVENT, handleAuthExpired)
+    return () => {
+      window.removeEventListener(TOKEN_REFRESHED_EVENT, handleTokenRefreshed)
+      window.removeEventListener(AUTH_EXPIRED_EVENT, handleAuthExpired)
+    }
   }, [])
 
   const clearError = useCallback(() => setError(null), [])
