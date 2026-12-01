@@ -22,6 +22,8 @@ export class IntegrationAccessError extends Error {
   }
 }
 
+
+
 export async function requireProjectRole(
   userId: string,
   projectId: string,
@@ -41,6 +43,8 @@ export async function requireProjectRole(
   return membership.role;
 }
 
+
+
 export async function requireAttachedResource(
   projectId: string,
   resourceType: ResourceType,
@@ -57,6 +61,8 @@ export async function requireAttachedResource(
   if (!resource) throw new IntegrationAccessError(404, "Resource is not attached to this project");
   return resource;
 }
+
+
 
 export async function googleClientForProject(projectId: string) {
   const [connection] = await db
@@ -113,6 +119,8 @@ export async function googleClientForProject(projectId: string) {
   }
   return client;
 }
+
+
 
 export async function fileIsInsideAttachedFolder(
   projectId: string,
