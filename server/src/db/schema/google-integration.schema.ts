@@ -121,5 +121,3 @@ export const googleOAuthStates = pgTable("google_oauth_states", {
 
   expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
 });
-
-
