@@ -5,21 +5,20 @@ import crypto from "node:crypto";
 import { insertGoogleOauthState, deleteExpiredGoogleOauthStates,deleteGoogleOauthState } from "../repositary/googleOauthState.repositary.js";
 import { apiResponse } from "../../utils/apiResponse.js";
 import { google } from "googleapis";
-import { getProjectConnectionStatus, getUniqueProjectConnections, insertOrUpdateProjectConnection } from "../repositary/projectconnections.repositary.js";
+import { getProjectConnectionStatus, getProjectConnectionsStatus, getUniqueProjectConnections, insertOrUpdateProjectConnection } from "../repositary/projectconnections.repositary.js";
 
 
 export const connectGoogleAccount=asyncHandler(async(req:any, res:any) => {
-const { projectId,purpose } = req.params;
+const { projectId } = req.params;
     if(!projectId){
       return res.status(400).json({ message: "Project ID is required" });
     }
     const userId = req.user?.userId;
-    console.log("User ID:", userId, "Project ID:", projectId, "Request User:", req.user);
     if(!userId){
       return res.status(400).json({ message: "User ID is required",user:req.user });
     }
 
-    await requireProjectRole(userId, projectId, ["owner", "supervisor","member"]);
+    await requireProjectRole(userId, projectId, ["owner", "supervisor"]);
 
     const state = crypto.randomBytes(32).toString("hex");
     await deleteExpiredGoogleOauthStates();
@@ -28,11 +27,10 @@ const { projectId,purpose } = req.params;
     const client = createGoogleOAuthClient();
     const url = client.generateAuthUrl({
       access_type: "offline",
-      include_granted_scopes: true,
+      include_granted_scopes: false,
       prompt: "consent",
       scope: GOOGLE_SCOPES,
       state,
-      purpose
     });
     return apiResponse(res, 200, `Google OAuth URL generated`,{ url });
 })
@@ -41,17 +39,21 @@ const { projectId,purpose } = req.params;
 export const callback=asyncHandler(async(req:any, res:any) => {
     const state = String(req.query.state ?? "");
     const code = String(req.query.code ?? "");
-    const {purpose}= req.query;
-    if (!code){
-    return apiResponse(res, 400, `Authorization code is required`,{});
-    }
-
     const [pending]=await deleteGoogleOauthState(state);
     if(!pending){
     return apiResponse(res, 400, `Invalid or expired state`,{});
     }
 
-    await requireProjectRole(pending.userId, pending.projectId, ["owner", "supervisor","member"]);
+    const clientUrl = process.env.CLIENT_URL ?? "http://localhost:5173";
+    const returnToProject = (result: string) => {
+      const url = new URL(`/projects/${encodeURIComponent(pending.projectId)}`, clientUrl);
+      url.searchParams.set("google", result);
+      return res.redirect(url.toString());
+    };
+    if (req.query.error) return returnToProject("cancelled");
+    if (!code) return returnToProject("error");
+
+    await requireProjectRole(pending.userId, pending.projectId, ["owner", "supervisor"]);
     
     const client=createGoogleOAuthClient();
     const { tokens } = await client.getToken(code);
@@ -89,7 +91,7 @@ export const callback=asyncHandler(async(req:any, res:any) => {
      googleAccountId: accountId,
      googleEmail: email ?? null,
      accessToken: null,
-     purpose: purpose,
+     purpose: ["drive", "calendar"],
      encryptedRefreshToken,
      tokenExpiry: null,
      scopes: tokens.scope?.split(" ") ?? GOOGLE_SCOPES,
@@ -101,19 +103,7 @@ export const callback=asyncHandler(async(req:any, res:any) => {
       return apiResponse(res, 500, `Failed to connect Google account`,{});
     }
 
-    return apiResponse(res, 200, "Google account connected successfully", {
-  data: {
-    id: inserted.id,
-    projectId: inserted.projectId,
-    googleAccountId: inserted.googleAccountId,
-    googleEmail: inserted.googleEmail,
-    purpose: inserted.purpose,
-    scopes: inserted.scopes,
-    status: inserted.status,
-    createdAt: inserted.createdAt,
-    updatedAt: inserted.updatedAt,
-  },
-});
+    return returnToProject("connected");
 })
 
 export const getStatusOfConnection=asyncHandler(async(req:any, res:any)=>{
@@ -128,4 +118,11 @@ export const getStatusOfConnection=asyncHandler(async(req:any, res:any)=>{
       data: status,
     });
 
+})
+
+export const listProjectConnections=asyncHandler(async(req:any, res:any)=>{
+    const { projectId } = req.params;
+    await requireProjectRole(req.user.userId, projectId, ["owner", "supervisor", "member"]);
+    const connections = await getProjectConnectionsStatus(projectId);
+    return apiResponse(res, 200, "Google connection status retrieved", connections);
 })
