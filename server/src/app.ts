@@ -34,6 +34,11 @@ app.use('/api/v1/invitations', invitationRouter);
 
 import { googleRouter}  from './integration/routes/google.oauth.routes.js';
 app.use('/api/v1/integrations/google', googleRouter);
+import { googleDataRouter } from './integration/routes/google.data.routes.js';
+app.use('/api/v1/integrations/google', googleDataRouter);
+
+import { githubRouter } from './integration/routes/github.routes.js';
+app.use('/api/v1/integrations/github', githubRouter);
 
 
 export default app;
