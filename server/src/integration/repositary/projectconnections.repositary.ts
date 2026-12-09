@@ -1,7 +1,6 @@
 import db from "../../config/db.connect.js"
 import { projectGoogleConnections } from "../../db/schema/google-integration.schema.js";
 import { eq ,and} from "drizzle-orm";
-import { GOOGLE_SCOPES } from "../google.client.js";
 
 export const getUniqueProjectConnections = async (projectId: string,accountId: string) => {
   return await db
@@ -60,3 +59,14 @@ export const getProjectConnectionStatus = async (projectId: string, accountId: s
       ),
     );
 }
+
+export const getProjectConnectionsStatus = async (projectId: string) => {
+  return db.select({
+    googleAccountId: projectGoogleConnections.googleAccountId,
+    email: projectGoogleConnections.googleEmail,
+    status: projectGoogleConnections.status,
+    scopes: projectGoogleConnections.scopes,
+    updatedAt: projectGoogleConnections.updatedAt,
+  }).from(projectGoogleConnections)
+    .where(eq(projectGoogleConnections.projectId, projectId));
+};
