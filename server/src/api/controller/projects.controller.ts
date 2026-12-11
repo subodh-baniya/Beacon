@@ -23,9 +23,13 @@ export const  createProject =  asyncHandler(async (req: any, res: any) => {
 
 export const getProjectById = asyncHandler(async (req: any, res: any) => {
     const { id } = req.body;
+    const userId = req.user?.userId;
+    if (!id || !userId) return apiResponse(res, 400, "Project ID is required");
     const project = await ProjectService.getProjectById(id);
-    if (!project) {
-        return apiResponse(res, 404, "Project not found");
+    if (!project) return apiResponse(res, 404, "Project not found");
+    const members = await ProjectService.getProjectMembers(id);
+    if (!members.some((member: any) => member.memberUserId === userId)) {
+        return apiResponse(res, 403, "You do not have access to this project");
     }
     return apiResponse(res, 200, "Project found", project);
 });
@@ -73,11 +77,8 @@ export const deleteProject = asyncHandler(async (req: any, res: any) => {
 })
 
 export const getProjectsByOwnerId = asyncHandler(async (req: any, res: any) => {
-    const {userId} = req.body;
-    console.log('Owner ID:', userId);
-    if (!userId) {
-        return apiResponse(res, 400, "Missing required field: ownerId");
-    }
+    const userId = req.user?.userId;
+    if (!userId) return apiResponse(res, 401, "Authentication is required");
     const projects = await ProjectService.getProjectsByOwnerId(userId);
     if (!projects) {
         return apiResponse(res, 404, "No projects found for the given ownerId");
@@ -87,8 +88,17 @@ export const getProjectsByOwnerId = asyncHandler(async (req: any, res: any) => {
 
 export const addMemberToProject = asyncHandler(async (req: any, res: any) => {
     const projectMember = req.body;
+    const userId = req.user?.userId;
     if (!projectMember.projectId || !projectMember.memberUserId || !projectMember.role) {
         return apiResponse(res, 400, "Missing required fields: projectId, memberUserId, role");
+    }
+    if (!["member", "supervisor"].includes(projectMember.role)) {
+        return apiResponse(res, 400, "New members can only be assigned member or supervisor roles");
+    }
+    const project = await ProjectService.getProjectById(projectMember.projectId);
+    if (!project) return apiResponse(res, 404, "Project not found");
+    if (project.projects.ownerId !== userId) {
+        return apiResponse(res, 403, "Only the project owner can add members directly");
     }
     const newMember = await ProjectService.addMemberToProject(projectMember);
     if (!newMember) {
@@ -99,20 +109,28 @@ export const addMemberToProject = asyncHandler(async (req: any, res: any) => {
 
 export const getProjectMembers = asyncHandler(async (req: any, res: any) => {
     const { projectId } = req.body;
-    if (!projectId) {
-        return apiResponse(res, 400, "Missing required field: projectId");
-    }
+    const userId = req.user?.userId;
+    if (!projectId || !userId) return apiResponse(res, 400, "Project ID is required");
     const members = await ProjectService.getProjectMembers(projectId);
-    if (!members) {
-        return apiResponse(res, 404, "No members found for the given projectId");
+    if (!members.some((member: any) => member.memberUserId === userId)) {
+        return apiResponse(res, 403, "You do not have access to this project");
     }
     return apiResponse(res, 200, "Members found", members);
 });
 
 export const removeMemberFromProject = asyncHandler(async (req: any, res: any) => {
     const { projectId, memberUserId } = req.body;
+    const userId = req.user?.userId;
     if (!projectId || !memberUserId) {
         return apiResponse(res, 400, "Missing required fields: projectId, memberUserId");
+    }
+    const project = await ProjectService.getProjectById(projectId);
+    if (!project) return apiResponse(res, 404, "Project not found");
+    if (project.projects.ownerId !== userId) {
+        return apiResponse(res, 403, "Only the project owner can remove project members");
+    }
+    if (memberUserId === project.projects.ownerId) {
+        return apiResponse(res, 400, "The project owner cannot be removed from the project");
     }
     const removedMember = await ProjectService.removeMemberFromProject(projectId, memberUserId);
     if (!removedMember) {
@@ -127,6 +145,9 @@ export const updateProjectMemberRole = asyncHandler(async (req: any, res: any) =
     if (!projectId || !memberUserId || !newRole) {
         return apiResponse(res, 400, "Missing required fields: projectId, memberUserId, newRole");
     }
+    if (!["member", "supervisor"].includes(newRole)) {
+        return apiResponse(res, 400, "A member role must be member or supervisor");
+    }
 
     const existingProject = await ProjectService.getProjectById(projectId);
     if (!existingProject) {
@@ -135,9 +156,43 @@ export const updateProjectMemberRole = asyncHandler(async (req: any, res: any) =
     if (existingProject.projects.ownerId !== ownerId) {
         return apiResponse(res, 403, "You are not authorized to update member roles for this project");
     }
+    if (memberUserId === existingProject.projects.ownerId) {
+        return apiResponse(res, 400, "The project owner role cannot be changed");
+    }
     const updatedMember = await ProjectService.updateProjectMemberRole(projectId, memberUserId, newRole);
     if (!updatedMember) {
         return apiResponse(res, 404, "Member not found in the project");
     }
     return apiResponse(res, 200, "Member role updated successfully", updatedMember);
+});
+
+export const getProjectsForCurrentUser = asyncHandler(async (req: any, res: any) => {
+    const userId = req.user?.userId;
+    if (!userId) return apiResponse(res, 401, "Authentication is required");
+
+    const projects = await ProjectService.getProjectsForMember(userId);
+    return apiResponse(res, 200, "Projects retrieved successfully", projects);
+});
+
+
+export const getProjectMembersForCurrentUser = asyncHandler(async (req: any, res: any) => {
+    const userId = req.user?.userId;
+    const { projectId } = req.params;
+    if (!userId) return apiResponse(res, 401, "Authentication is required");
+
+    const members = await ProjectService.getProjectMembersWithUsers(projectId);
+    if (!members.some((member: any) => member.memberUserId === userId)) {
+        return apiResponse(res, 403, "You do not have access to this project");
+    }
+    return apiResponse(res, 200, "Project members retrieved successfully", members);
+});
+
+
+export const getProjectOverview = asyncHandler(async (req: any, res: any) => {
+    const userId = req.user?.userId;
+    const { projectId } = req.params;
+    if (!userId) return apiResponse(res, 401, "Authentication is required");
+    const overview = await ProjectService.getProjectOverviewForMember(projectId, userId);
+    if (!overview) return apiResponse(res, 404, "Project not found");
+    return apiResponse(res, 200, "Project overview retrieved successfully", overview);
 });

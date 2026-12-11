@@ -3,6 +3,7 @@ import { UserRound, UserRoundMinus } from 'lucide-react'
 import type { ProjectMember, ProjectRole } from '../../types/project'
 import { getErrorMessage } from '../../services/error.service'
 import { removeProjectMember, updateProjectMemberRole } from '../../services/project.service'
+import { useToast } from '../../context/useToast'
 
 interface ProjectMembersSectionProps {
   projectId: string
@@ -13,12 +14,13 @@ interface ProjectMembersSectionProps {
   onMembersChange: (members: ProjectMember[]) => void
 }
 
-const roleOptions: ProjectRole[] = ['owner', 'supervisor', 'member']
+const roleOptions: ProjectRole[] = ['supervisor', 'member']
 
 function ProjectMembersSection({ projectId, members, userId, accessToken, canManage, onMembersChange }: ProjectMembersSectionProps) {
   const [selectedRoles, setSelectedRoles] = useState<Record<string, ProjectRole>>({})
   const [busyMemberId, setBusyMemberId] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const { toast } = useToast()
 
   async function saveRole(member: ProjectMember): Promise<void> {
     const newRole = selectedRoles[member.memberUserId]
@@ -28,9 +30,12 @@ function ProjectMembersSection({ projectId, members, userId, accessToken, canMan
     try {
       const updated = await updateProjectMemberRole(projectId, member.memberUserId, newRole, accessToken)
       onMembersChange(members.map((item) => item.memberUserId === updated.memberUserId ? updated : item))
+      toast('Member role updated.')
       setSelectedRoles((current) => { const next = { ...current }; delete next[member.memberUserId]; return next })
     } catch (updateError: unknown) {
-      setError(getErrorMessage(updateError, 'Could not update this member’s role.'))
+      const message = getErrorMessage(updateError, 'Could not update this member’s role.')
+      setError(message)
+      toast(message, 'error')
     } finally {
       setBusyMemberId(null)
     }
@@ -44,8 +49,11 @@ function ProjectMembersSection({ projectId, members, userId, accessToken, canMan
     try {
       await removeProjectMember(projectId, member.memberUserId, accessToken)
       onMembersChange(members.filter((item) => item.memberUserId !== member.memberUserId))
+      toast('Member removed from the project.')
     } catch (removeError: unknown) {
-      setError(getErrorMessage(removeError, 'Could not remove this member.'))
+      const message = getErrorMessage(removeError, 'Could not remove this member.')
+      setError(message)
+      toast(message, 'error')
     } finally {
       setBusyMemberId(null)
     }
@@ -60,7 +68,7 @@ function ProjectMembersSection({ projectId, members, userId, accessToken, canMan
         const selectedRole = selectedRoles[member.memberUserId] ?? member.role
         const isBusy = busyMemberId === member.memberUserId
         return <li key={member.memberUserId} className="flex flex-col gap-4 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <div className="min-w-0"><p className="truncate text-sm font-medium text-slate-800">{member.memberUserId === userId ? 'You' : `User ${member.memberUserId}`}</p><p className="mt-0.5 truncate text-xs text-slate-400">{member.memberUserId}</p></div>
+          <div className="min-w-0"><p className="truncate text-sm font-medium text-slate-800">{member.memberUserId === userId ? 'You' : member.name || 'Project member'}</p><p className="mt-0.5 truncate text-xs text-slate-400">{member.email || member.memberUserId}{member.joinedAt ? ` · Joined ${new Date(member.joinedAt).toLocaleDateString()}` : ''}</p></div>
           {canManage && !isProjectOwner ? <div className="flex flex-wrap items-center gap-2">
             <label className="sr-only" htmlFor={`role-${member.memberUserId}`}>Role for {member.memberUserId}</label>
             <select id={`role-${member.memberUserId}`} value={selectedRole} disabled={isBusy} onChange={(event) => setSelectedRoles((current) => ({ ...current, [member.memberUserId]: event.target.value as ProjectRole }))} className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium capitalize text-slate-700 outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/15">

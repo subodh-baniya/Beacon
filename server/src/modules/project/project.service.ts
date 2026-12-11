@@ -1,54 +1,67 @@
 import db from "../../config/db.connect.js";
-import { addMemberToProject, createProject, deleteProject, getProjectById,getProjectMembers,getProjectsByOwnerId,removeMemberFromProject,updateProject ,updateMemberRole} from "./projects.repositary.js";
-
+import {
+    addMemberToProject,
+    createProject,
+    deleteProject,
+    getProjectById,
+    getProjectMembers,
+    getProjectMembersWithUsers,
+    getProjectOverviewForMember,
+    getProjectsByOwnerId,
+    getProjectsForMember,
+    removeMemberFromProject,
+    updateMemberRole,
+    updateProject,
+} from "./projects.repositary.js";
 
 export class ProjectService {
-
     static async createProject(project: any) {
-        const newProject = await createProject(project);
-        console.log('New project created in service:', newProject);
-        return newProject;
+        return createProject(project);
     }
 
     static async getProjectById(id: string) {
-        const project = await getProjectById(id);
-        return project[0];
+        const [project] = await getProjectById(id);
+        return project;
     }
 
     static async updateProject(project: any, ownerId: string) {
-        const updatedProject = await updateProject(project, ownerId);
-        return updatedProject;
+        return updateProject(project, ownerId);
     }
 
     static async deleteProject(id: string, ownerId: string) {
-        const deletedProject = await deleteProject(id, ownerId);
-        return deletedProject;
-    }
-    static async getProjectsByOwnerId(ownerId: string) {
-        const projects = await getProjectsByOwnerId(ownerId);
-        return projects;
+        return deleteProject(id, ownerId);
     }
 
-    static async addMemberToProject(projectMember: any) { // this is only for now but be removed later and will be handled by invitation service
-        return await db.transaction(async (tx) => {
-        const newMember = await addMemberToProject(tx,projectMember);
-        return newMember;
-    })}
+    static async getProjectsByOwnerId(ownerId: string) {
+        return getProjectsByOwnerId(ownerId);
+    }
+
+    static async addMemberToProject(projectMember: any) {
+        return db.transaction((tx) => addMemberToProject(tx, projectMember));
+    }
 
     static async getProjectMembers(projectId: string) {
-        const members = await getProjectMembers(projectId);
-        return members;
+        return getProjectMembers(projectId);
+    }
+
+    static async getProjectMembersWithUsers(projectId: string) {
+        return getProjectMembersWithUsers(projectId);
+    }
+
+    static async getProjectOverviewForMember(projectId: string, userId: string) {
+        const [overview] = await getProjectOverviewForMember(projectId, userId);
+        return overview ?? null;
+    }
+
+    static async getProjectsForMember(userId: string) {
+        return getProjectsForMember(userId);
     }
 
     static async removeMemberFromProject(projectId: string, memberUserId: string) {
-        const removedMember = await removeMemberFromProject(projectId, memberUserId);
-        return removedMember;
+        return removeMemberFromProject(projectId, memberUserId);
     }
 
     static async updateProjectMemberRole(projectId: string, memberUserId: string, newRole: "owner" | "member" | "supervisor") {
-        const updatedMember = await updateMemberRole(projectId, memberUserId, newRole);
-        return updatedMember;
+        return updateMemberRole(projectId, memberUserId, newRole);
     }
-
-
 }

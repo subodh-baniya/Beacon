@@ -55,3 +55,13 @@ export const GOOGLE_SCOPES = [
   "https://www.googleapis.com/auth/gmail.modify",
   "https://www.googleapis.com/auth/gmail.send",
 ];
+
+export function googleScopesForPurpose(purpose: "drive" | "email" | "calendar") {
+  const identityScopes = ["openid", "email", "profile"];
+  const purposeScopes = {
+    drive: ["https://www.googleapis.com/auth/drive"],
+    email: ["https://www.googleapis.com/auth/gmail.modify", "https://www.googleapis.com/auth/gmail.send"],
+    calendar: ["https://www.googleapis.com/auth/calendar.events", "https://www.googleapis.com/auth/calendar.calendarlist.readonly"],
+  };
+  return [...identityScopes, ...purposeScopes[purpose]];
+}

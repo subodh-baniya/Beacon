@@ -3,6 +3,7 @@ import { MailPlus, RotateCw, X } from 'lucide-react'
 import type { InvitationRole, ProjectInvitation } from '../../types/invitation'
 import { createProjectInvitation, getProjectInvitations, revokeProjectInvitation } from '../../services/invitation.service'
 import { getErrorMessage } from '../../services/error.service'
+import { useToast } from '../../context/useToast'
 
 interface ProjectInvitationsSectionProps {
   projectId: string
@@ -24,6 +25,7 @@ function ProjectInvitationsSection({ projectId, accessToken, canManage }: Projec
   const [busyInvitationId, setBusyInvitationId] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
+  const { toast } = useToast()
 
   useEffect(() => {
     let cancelled = false
@@ -67,8 +69,11 @@ function ProjectInvitationsSection({ projectId, accessToken, canManage }: Projec
       setInvitations((current) => [result.invitation, ...current.filter((item) => item.id !== result.invitation.id)])
       setEmail('')
       setNotice('Invitation sent.')
+      toast('Invitation sent.')
     } catch (inviteError: unknown) {
-      setError(getErrorMessage(inviteError, 'Could not send the invitation.'))
+      const message = getErrorMessage(inviteError, 'Could not send the invitation.')
+      setError(message)
+      toast(message, 'error')
     } finally {
       setIsSending(false)
     }
@@ -83,8 +88,11 @@ function ProjectInvitationsSection({ projectId, accessToken, canManage }: Projec
       await revokeProjectInvitation(invitation.id, accessToken)
       setInvitations((current) => current.filter((item) => item.id !== invitation.id))
       setNotice(`Invitation for ${invitation.email} was revoked.`)
+      toast(`Invitation for ${invitation.email} was revoked.`)
     } catch (revokeError: unknown) {
-      setError(getErrorMessage(revokeError, 'Could not revoke this invitation.'))
+      const message = getErrorMessage(revokeError, 'Could not revoke this invitation.')
+      setError(message)
+      toast(message, 'error')
     } finally {
       setBusyInvitationId(null)
     }
@@ -92,6 +100,8 @@ function ProjectInvitationsSection({ projectId, accessToken, canManage }: Projec
 
   const pending = invitations.filter((invitation) => invitation.status === 'pending')
   const accepted = invitations.filter((invitation) => invitation.status === 'accepted')
+  const revoked = invitations.filter((invitation) => invitation.status === 'revoked')
+  const expired = invitations.filter((invitation) => invitation.status === 'expired')
 
   return <section className="rounded-xl border border-slate-200 bg-white shadow-sm shadow-slate-900/[0.02]">
     <div className="flex items-center gap-3 border-b border-slate-100 px-5 py-4 sm:px-6"><span className="grid size-9 place-items-center rounded-lg bg-slate-50 text-slate-600"><MailPlus size={18} /></span><div><h3 className="font-semibold text-slate-800">Invitations</h3><p className="mt-0.5 text-xs text-slate-500">Manage project access invitations</p></div><button type="button" onClick={() => void refreshInvitations()} aria-label="Refresh invitations" className="ml-auto rounded-lg p-2 text-slate-400 hover:bg-slate-50 hover:text-slate-700"><RotateCw size={16} /></button></div>
@@ -111,6 +121,12 @@ function ProjectInvitationsSection({ projectId, accessToken, canManage }: Projec
       </div>
       <div className="px-5 py-4 sm:px-6"><h4 className="text-xs font-semibold uppercase tracking-wide text-slate-500">Accepted <span className="ml-1 text-slate-400">{accepted.length}</span></h4>
         {accepted.length === 0 ? <p className="mt-3 text-sm text-slate-400">No accepted invitations.</p> : <ul className="mt-3 divide-y divide-slate-100">{accepted.map((invitation) => <li key={invitation.id} className="flex items-center justify-between gap-3 py-3"><div className="min-w-0"><p className="truncate text-sm font-medium text-slate-800">{invitation.email}</p><p className="mt-1 text-xs text-slate-500"><span className="capitalize">{invitation.role}</span>{invitation.acceptedAt ? ` · Accepted ${formatDate(invitation.acceptedAt)}` : ''}</p></div><span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium capitalize text-emerald-800">Accepted</span></li>)}</ul>}
+      </div>
+      <div className="px-5 py-4 sm:px-6"><h4 className="text-xs font-semibold uppercase tracking-wide text-slate-500">Revoked <span className="ml-1 text-slate-400">{revoked.length}</span></h4>
+        {revoked.length === 0 ? <p className="mt-3 text-sm text-slate-400">No revoked invitations.</p> : <ul className="mt-3 divide-y divide-slate-100">{revoked.map((invitation) => <li key={invitation.id} className="flex items-center justify-between gap-3 py-3"><div className="min-w-0"><p className="truncate text-sm font-medium text-slate-700">{invitation.email}</p><p className="mt-1 text-xs text-slate-500"><span className="capitalize">{invitation.role}</span> · Sent {formatDate(invitation.createdAt)} · Expires {formatDate(invitation.expiresAt)}</p></div><span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">Revoked</span></li>)}</ul>}
+      </div>
+      <div className="px-5 py-4 sm:px-6"><h4 className="text-xs font-semibold uppercase tracking-wide text-slate-500">Expired <span className="ml-1 text-slate-400">{expired.length}</span></h4>
+        {expired.length === 0 ? <p className="mt-3 text-sm text-slate-400">No expired invitations.</p> : <ul className="mt-3 divide-y divide-slate-100">{expired.map((invitation) => <li key={invitation.id} className="flex items-center justify-between gap-3 py-3"><div className="min-w-0"><p className="truncate text-sm font-medium text-slate-700">{invitation.email}</p><p className="mt-1 text-xs text-slate-500"><span className="capitalize">{invitation.role}</span> · Expired {formatDate(invitation.expiresAt)}</p></div><span className="rounded-full bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-800">Expired</span></li>)}</ul>}
       </div>
     </div>}
   </section>

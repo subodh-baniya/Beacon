@@ -12,6 +12,28 @@ export async function getProjectInvitations(projectId: string, accessToken: stri
   return response.data.data ?? []
 }
 
+export async function getMyInvitations(accessToken: string, status?: string): Promise<ProjectInvitation[]> {
+  const response = await api.get<ApiResponse<ProjectInvitation[]>>('/invitations', {
+    headers: authHeaders(accessToken),
+    params: status ? { status } : undefined,
+  })
+  return response.data.data ?? []
+}
+
+export async function getInvitationFromToken(token: string, accessToken: string): Promise<ProjectInvitation> {
+  const response = await api.get<ApiResponse<ProjectInvitation>>(`/invitations/by-token/${encodeURIComponent(token)}`, {
+    headers: authHeaders(accessToken),
+  })
+  if (!response.data.data) throw new Error(response.data.message || 'This invitation could not be validated.')
+  return response.data.data
+}
+
+export async function acceptInvitation(invitationId: string, token: string, accessToken: string): Promise<void> {
+  await api.post(`/invitations/${encodeURIComponent(invitationId)}/accept`, { token }, {
+    headers: authHeaders(accessToken),
+  })
+}
+
 export async function createProjectInvitation(input: CreateInvitationInput, accessToken: string): Promise<CreateInvitationResult> {
   const response = await api.post<ApiResponse<CreateInvitationResult>>('/invitations/create-invitation', input, {
     headers: authHeaders(accessToken),
