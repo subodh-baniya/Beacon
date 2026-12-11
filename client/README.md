@@ -1,75 +1,49 @@
-# React + TypeScript + Vite
+# Beacon Client
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Beacon's web client is built with React, TypeScript, Vite, and Tailwind CSS. It provides sign-in and the authenticated workspace for projects, invitations, integrations, and account activity.
 
-Currently, two official plugins are available:
+## Requirements
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Node.js and npm
+- A Beacon API for authenticated features
 
-## React Compiler
+## Getting started
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Install dependencies and start the development server:
 
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```sh
+npm install
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+Vite prints the local URL in the terminal.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Configuration
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+The API client uses the following optional Vite environment variables:
 
+| Variable | Purpose |
+| --- | --- |
+| `VITE_API_BASE_URL` | API base URL. Defaults to `/api/v1`. |
+| `VITE_GOOGLE_OAUTH_URL` | Google OAuth URL; when `VITE_API_BASE_URL` is unset, its origin is used with `/api/v1`. |
+
+Create a local `.env` file for development values. Do not commit secrets or local environment files.
+
+## Available commands
+
+```sh
+npm run dev      # Start Vite with hot reload
+npm run build    # Type-check and create the production bundle in dist/
+npm run lint     # Run ESLint
+npm run preview  # Serve the production bundle locally
 ```
+
+## Project layout
+
+- `src/pages/` — route-level screens
+- `src/components/` — reusable interface components
+- `src/routes/` — application routes
+- `src/services/` — API access
+- `src/context/` — shared authentication and notification state
+- `src/types/` — shared TypeScript types
+- `src/assets/` — bundled static assets
