@@ -1,6 +1,8 @@
 import db from "../../config/db.connect.js";
 import { projectMembers, projects } from "../../db/schema/projects.schema.js";
-import { and, eq } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
+import { users } from "../../db/schema/users.js";
+import { projectGoogleConnections } from "../../db/schema/google-integration.schema.js";
 
 export const createProject =  (project: any) => {
     return db.transaction(async (tx) => {
@@ -80,3 +82,62 @@ export const updateMemberRole = (
     )).returning();
 }
 
+
+
+export const getProjectsForMember = (userId: string) => {
+    return db.select({
+        id: projects.id,
+        name: projects.name,
+        description: projects.description,
+        ownerId: projects.ownerId,
+        ownerName: users.username,
+        ownerEmail: users.email,
+        createdAt: projects.createdAt,
+        role: projectMembers.role,
+        memberCount: sql<number>`(select count(*)::int from project_members where project_id = ${projects.id})`,
+    })
+    .from(projects)
+    .innerJoin(projectMembers, and(
+        eq(projectMembers.projectId, projects.id),
+        eq(projectMembers.memberUserId, userId),
+    ))
+    .innerJoin(users, eq(users.id, projects.ownerId))
+    .orderBy(desc(projects.createdAt));
+};
+
+
+export const getProjectMembersWithUsers = (projectId: string) => {
+    return db.select({
+        projectId: projectMembers.projectId,
+        memberUserId: projectMembers.memberUserId,
+        role: projectMembers.role,
+        name: users.username,
+        email: users.email,
+        joinedAt: projectMembers.joinedAt,
+    })
+    .from(projectMembers)
+    .innerJoin(users, eq(users.id, projectMembers.memberUserId))
+    .where(eq(projectMembers.projectId, projectId));
+};
+
+
+export const getProjectOverviewForMember = (projectId: string, userId: string) => {
+    return db.select({
+        id: projects.id,
+        name: projects.name,
+        description: projects.description,
+        ownerId: projects.ownerId,
+        ownerName: users.username,
+        ownerEmail: users.email,
+        createdAt: projects.createdAt,
+        currentUserRole: projectMembers.role,
+        memberCount: sql<number>`(select count(*)::int from project_members where project_id = ${projects.id})`,
+        integrationCount: sql<number>`(select count(*)::int from project_google_connections where project_id = ${projects.id} and status = 'connected')`,
+    }).from(projects)
+        .innerJoin(projectMembers, and(
+            eq(projectMembers.projectId, projects.id),
+            eq(projectMembers.memberUserId, userId),
+        ))
+        .innerJoin(users, eq(users.id, projects.ownerId))
+        .where(eq(projects.id, projectId));
+};

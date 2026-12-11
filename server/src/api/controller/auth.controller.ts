@@ -1,13 +1,14 @@
 import { redisClient } from '../../config/redis.config.js';
 import { UserService } from '../../modules/auth/user.service.js';
 import { hashToken } from '../../services/token.service.js';
+import { getUserById } from '../../modules/auth/user.repository.js';
 import { apiResponse } from '../../utils/apiResponse.js';
 import { asyncHandler } from '../../utils/asynchandler.js';
 const options = {
   httpOnly: true,
   secure: process.env.NODE_ENV === 'production',
   sameSite: 'strict',
-  maxAge: 7 * 24 * 60 * 60 * 1000 
+  maxAge: 15 * 24 * 60 * 60 * 1000 
 }
 export const loginuser = asyncHandler(async (req:any,res:any) => {
     const user = req.user;
@@ -19,13 +20,31 @@ export const loginuser = asyncHandler(async (req:any,res:any) => {
     return apiResponse(res, 500, 'Failed to generate tokens');
   }
   res.cookie('refreshToken', tokens.refreshToken, options);
-  redisClient.set(user.id, tokens.refreshToken, 'EX', 7 * 24 * 60 * 60); 
+  await redisClient.set(`session:${user.id}`, hashToken(tokens.refreshToken), 'EX', 15 * 24 * 60 * 60); 
   const code=hashToken(tokens.accessToken);
-  redisClient.set(`accessToken:${code}:${user.id}`, tokens.accessToken, 'EX', 15 * 60);
+  await redisClient.set(`accessToken:${code}:${user.id}`, tokens.accessToken, 'EX', 15 * 60);
   // return apiResponse(res, 200, 'Login successful', { user:user,accessToken: tokens.accessToken,successUrl:`${process.env.CLIENT_URL}/dashboard` });
  res.redirect(`${process.env.CLIENT_URL}/dashboard?accessToken=${code}?userId=${user.id}`);
 
 })
+
+
+export const getCurrentUser = asyncHandler(async (req: any, res: any) => {
+  const userId = req.user?.userId;
+  if (!userId) return apiResponse(res, 401, 'Authentication is required');
+
+  const user = await getUserById(userId);
+  if (!user) return apiResponse(res, 404, 'User not found');
+
+  // Return only fields needed by the client; database credentials stay private.
+  return apiResponse(res, 200, 'Profile retrieved successfully', {
+    id: user.id,
+    name: user.username,
+    email: user.email,
+    image: null,
+    createdAt: user.createdAt,
+  });
+});
 
 export const getAccessToken = asyncHandler(async (req:any,res:any) => {
   const userId=req.query.userId as string;
@@ -46,7 +65,8 @@ export const getAccessToken = asyncHandler(async (req:any,res:any) => {
 
 export const logoutUser = asyncHandler(async (req:any,res:any) => {
   const userId = req.user?.userId;
-  console.log('Logging out user with ID:', userId);
+  // Remove t
+  // he active refresh session so the HTTP-only cookie can no longer be used.
   if (!userId) {
     return apiResponse(res, 400, 'User ID is required');
   }
@@ -73,11 +93,13 @@ export const refreshToken = asyncHandler(async (req:any,res:any) => {
   try {
     const tokens = await UserService.getrefreshedToken(refreshToken);
     if (!tokens) {
+      res.clearCookie('refreshToken', options);
       return res.status(401).json({ message: 'Invalid refresh token' });
     }
     res.cookie('refreshToken', tokens.newRefreshToken, options);
     return apiResponse(res, 200, 'Token refreshed successfully', { accessToken: tokens.newAccessToken });
   } catch (error:any) {
+    res.clearCookie('refreshToken', options);
     return res.status(401).json({ message: error.message });
   }
 });

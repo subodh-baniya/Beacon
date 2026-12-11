@@ -2,11 +2,15 @@ import { useState } from 'react'
 import Brand from '../components/common/Brand'
 import GoogleMark from '../components/common/GoogleMark'
 import { useAuth } from '../context/useAuth'
+import { Navigate } from 'react-router-dom'
 
 function LoginPage() {
   const [message, setMessage] = useState<string>('')
   const googleOAuthUrl = import.meta.env.VITE_GOOGLE_OAUTH_URL
-  const { error: authError } = useAuth()
+  const { error: authError, isAuthenticated, isLoading } = useAuth()
+
+  if (isLoading) return <div className="grid min-h-screen place-items-center bg-slate-50 text-sm text-slate-500" role="status">Restoring your Beacon session…</div>
+  if (isAuthenticated) return <Navigate to="/dashboard" replace />
 
   function startGoogleLogin(): void {
     if (googleOAuthUrl) {

@@ -1,13 +1,24 @@
 import db from "../../config/db.connect.js";
 import { addMemberToProject } from "../project/projects.repositary.js";
-import { acceptInvitation, createInvitation,deleteInvitationById,getInvitationById, getInvitationByTokenHash, getInvitationsByProjectId, getPendingInvitation, updateInvitationStatus } from "./invitation.repositary.js";
+import { projectMembers } from "../../db/schema/projects.schema.js";
+import { eq, and } from "drizzle-orm";
+import { acceptInvitation, createInvitation,deleteInvitationById,getInvitationById, getInvitationByTokenHash, getInvitationsByProjectId, getInvitationsForEmail, getPendingInvitation, updateInvitationStatus } from "./invitation.repositary.js";
+
+export class InvitationServiceError extends Error {
+    status: number;
+
+    constructor(status: number, message: string) {
+        super(message);
+        this.status = status;
+    }
+}
 
 export class Invitationservice{
 
     static async createInvitation(invitation: any) {
         const newInvitation = await createInvitation(invitation);
         if(!newInvitation[0]) {
-            throw new Error('Failed to create invitation');
+            throw new InvitationServiceError(500, 'Failed to create invitation');
         }
         return newInvitation[0];
     }
@@ -15,14 +26,14 @@ export class Invitationservice{
     static async getInvitationByTokenHash(tokenHash: string) {
         const invitation = await getInvitationByTokenHash(tokenHash);
         if(!invitation) {
-            throw new Error('Invitation not found');
+            throw new InvitationServiceError(404, 'Invitation not found');
         }
         return invitation;
     }
     static async getInvitationById(id: string) {
         const invitation = await getInvitationById(id);
         if(!invitation) {
-            throw new Error('Invitation not found');
+            throw new InvitationServiceError(404, 'Invitation not found');
         }
         return invitation;
     }
@@ -30,7 +41,7 @@ export class Invitationservice{
     static async updateInvitationStatus(invitationId: string,tokenHash: string, status: "pending" | "accepted" | "revoked") {
         const updatedInvitation = await updateInvitationStatus(invitationId,tokenHash, status);
         if(!updatedInvitation) {
-            throw new Error('Failed to update invitation status');
+            throw new InvitationServiceError(409, 'Invitation is no longer pending');
         }
         return updatedInvitation;
     }
@@ -48,12 +59,20 @@ export class Invitationservice{
         );
 
         if (!invitation) {
-            throw new Error("Invalid, expired, or already used invitation");
+            throw new InvitationServiceError(410, "Invalid, expired, or already used invitation");
         }
 
         if (invitation.email.toLowerCase() !== user.email.toLowerCase() ) {
-            throw new Error("This invitation belongs to another email address");
+            throw new InvitationServiceError(403, "This invitation belongs to another email address");
         }
+
+        const [existingMember] = await tx.select({ memberUserId: projectMembers.memberUserId })
+            .from(projectMembers)
+            .where(and(
+                eq(projectMembers.projectId, invitation.projectId),
+                eq(projectMembers.memberUserId, user.id),
+            ));
+        if (existingMember) throw new InvitationServiceError(409, "You are already a member of this project");
 
         const newMember = await addMemberToProject(tx, {
             projectId: invitation.projectId,
@@ -67,26 +86,24 @@ export class Invitationservice{
 
     static async getPendingInvitation(projectId: string, email: string) {
         const pendingInvitations = await getPendingInvitation(projectId, email);
-        if(!pendingInvitations || pendingInvitations.length === 0) {
-            throw new Error('No pending invitations found');
-        }
-        return pendingInvitations;
+        return pendingInvitations ?? [];
     }
 
     static async deleteInvitationById(id: string) {
         const deletedInvitation = await deleteInvitationById(id);
         if(!deletedInvitation || deletedInvitation.length === 0) {
-            throw new Error('Failed to delete invitation');
+            throw new InvitationServiceError(404, 'Invitation not found');
         }
         return deletedInvitation[0];
     }
 
+    static async getInvitationsForEmail(email: string) {
+        return await getInvitationsForEmail(email);
+    }
+
     static async getInvitationsByProjectId(projectId: string) {
         const invitations = await getInvitationsByProjectId(projectId);
-        if(!invitations || invitations.length === 0) {
-            throw new Error('No invitations found for this project');
-        }
-        return invitations;
+        return invitations ?? [];
     }
 
 

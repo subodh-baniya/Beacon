@@ -2,6 +2,7 @@ import {
     pgTable,
     pgEnum,
     text,
+    timestamp,
     uuid,
     varchar,
     primaryKey,
@@ -28,6 +29,9 @@ export const projects = pgTable("projects", {
     ownerId: uuid("owner_id")
         .notNull()
         .references(() => users.id),
+
+    createdAt: timestamp("created_at", { withTimezone: true })
+        .defaultNow(),
 });
 
 export const projectMembers = pgTable(
@@ -48,6 +52,9 @@ export const projectMembers = pgTable(
         role: userRoles("role")
             .notNull()
             .default("member"),
+
+        joinedAt: timestamp("joined_at", { withTimezone: true })
+            .defaultNow(),
     },
     (table) => [
         primaryKey({

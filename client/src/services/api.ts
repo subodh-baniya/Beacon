@@ -31,7 +31,7 @@ interface RefreshTokenResponse {
 
 let refreshRequest: Promise<string> | null = null
 
-function refreshAccessToken(): Promise<string> {
+export const refreshAccessToken = (): Promise<string> => {
   if (!refreshRequest) {
     refreshRequest = api.post<RefreshTokenResponse>('/auth/refresh-token')
       .then(({ data }) => {

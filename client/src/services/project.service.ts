@@ -1,15 +1,19 @@
-import axios from 'axios'
 import api, { type ApiResponse } from './api'
 import type { CreateProjectInput, Project, ProjectMember, ProjectRole } from '../types/project'
 
-export async function getProjects(userId: string): Promise<Project[]> {
-  try {
-    const response = await api.post<ApiResponse<Project[]>>('/projects/get-projects-by-owner-id', { userId })
-    return response.data.data ?? []
-  } catch (error) {
-    if (axios.isAxiosError(error) && error.response?.status === 404) return []
-    throw error
-  }
+export async function getProjects(accessToken: string): Promise<Project[]> {
+  const response = await api.get<ApiResponse<Project[]>>('/projects', {
+    headers: { Authorization: `Bearer ${accessToken}` },
+  })
+  return response.data.data ?? []
+}
+
+export async function getProjectOverview(projectId: string, accessToken: string): Promise<Project> {
+  const response = await api.get<ApiResponse<Project>>(`/projects/${encodeURIComponent(projectId)}/overview`, {
+    headers: { Authorization: `Bearer ${accessToken}` },
+  })
+  if (!response.data.data) throw new Error(response.data.message || 'Could not load project overview.')
+  return response.data.data
 }
 
 export async function createProject(input: CreateProjectInput, accessToken: string): Promise<Project> {
@@ -20,14 +24,11 @@ export async function createProject(input: CreateProjectInput, accessToken: stri
   return response.data.data
 }
 
-export async function getProjectMembers(projectId: string): Promise<ProjectMember[]> {
-  try {
-    const response = await api.post<ApiResponse<ProjectMember[]>>('/projects/get-project-members', { projectId })
-    return response.data.data ?? []
-  } catch (error) {
-    if (axios.isAxiosError(error) && error.response?.status === 404) return []
-    throw error
-  }
+export async function getProjectMembers(projectId: string, accessToken: string): Promise<ProjectMember[]> {
+  const response = await api.get<ApiResponse<ProjectMember[]>>(`/projects/${encodeURIComponent(projectId)}/members`, {
+    headers: { Authorization: `Bearer ${accessToken}` },
+  })
+  return response.data.data ?? []
 }
 
 export async function updateProjectMemberRole(projectId: string, memberUserId: string, newRole: ProjectRole, accessToken: string): Promise<ProjectMember> {

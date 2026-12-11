@@ -1,6 +1,6 @@
 import db from "../../config/db.connect.js"
 import { projectGoogleConnections } from "../../db/schema/google-integration.schema.js";
-import { eq ,and} from "drizzle-orm";
+import { eq, and, inArray } from "drizzle-orm";
 import { GOOGLE_SCOPES } from "../google.client.js";
 
 export const getUniqueProjectConnections = async (projectId: string,accountId: string) => {
@@ -23,7 +23,7 @@ export const insertOrUpdateProjectConnection = async (connectionData: any) => {
       googleEmail: connectionData.googleEmail ?? null,
       accessToken: null,
       encryptedRefreshToken:connectionData.encryptedRefreshToken,
-      tokenExpiry: null,
+      tokenExpiry: connectionData.tokenExpiry ?? null,
       purpose: connectionData.purpose,
       scopes: connectionData.scopes,
       status: "connected",
@@ -36,7 +36,7 @@ export const insertOrUpdateProjectConnection = async (connectionData: any) => {
         googleEmail: connectionData.googleEmail ?? null,
         accessToken: null,
         encryptedRefreshToken: connectionData.encryptedRefreshToken,
-        tokenExpiry: null,
+        tokenExpiry: connectionData.tokenExpiry ?? null,
         purpose: connectionData.purpose,
         scopes: connectionData.scopes,
         status: "connected",
@@ -60,3 +60,36 @@ export const getProjectConnectionStatus = async (projectId: string, accountId: s
       ),
     );
 }
+
+export const getProjectGoogleConnections = async (projectId: string) => {
+  return db.select({
+    id: projectGoogleConnections.id,
+    connectedBy: projectGoogleConnections.connectedBy,
+    googleAccountId: projectGoogleConnections.googleAccountId,
+    email: projectGoogleConnections.googleEmail,
+    purposes: projectGoogleConnections.purpose,
+    scopes: projectGoogleConnections.scopes,
+    status: projectGoogleConnections.status,
+    createdAt: projectGoogleConnections.createdAt,
+    updatedAt: projectGoogleConnections.updatedAt,
+  }).from(projectGoogleConnections)
+    .where(eq(projectGoogleConnections.projectId, projectId));
+};
+
+
+export const getGoogleConnectionsForProjects = async (projectIds: string[]) => {
+  if (projectIds.length === 0) return [];
+  return db.select({
+    id: projectGoogleConnections.id,
+    projectId: projectGoogleConnections.projectId,
+    connectedBy: projectGoogleConnections.connectedBy,
+    googleAccountId: projectGoogleConnections.googleAccountId,
+    email: projectGoogleConnections.googleEmail,
+    purposes: projectGoogleConnections.purpose,
+    scopes: projectGoogleConnections.scopes,
+    status: projectGoogleConnections.status,
+    createdAt: projectGoogleConnections.createdAt,
+    updatedAt: projectGoogleConnections.updatedAt,
+  }).from(projectGoogleConnections)
+    .where(inArray(projectGoogleConnections.projectId, projectIds));
+};

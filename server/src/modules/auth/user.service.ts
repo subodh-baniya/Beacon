@@ -47,7 +47,7 @@ export class UserService {
     }
 
     static async logout(userId: string) {
-        await redisClient.del(userId);
+        await redisClient.del(`session:${userId}`);
     }
 
     static async deleteUser(userId: string) {

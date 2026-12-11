@@ -1,6 +1,7 @@
 import  db  from '../../config/db.connect.js';
 import { projectInvitations} from '../../db/schema/invitation.schema.js';
 import { projects } from '../../db/schema/projects.schema.js';
+import { users } from '../../db/schema/users.js';
 import { eq ,and,gt} from 'drizzle-orm';
 
 export const createInvitation = async (invitation: any) => {
@@ -32,7 +33,8 @@ export const updateInvitationStatus = async (invitationId: string,tokenHash: str
         .set({ status })
         .where(and(
             eq(projectInvitations.id, invitationId),
-            eq(projectInvitations.tokenHash, tokenHash)
+            eq(projectInvitations.tokenHash, tokenHash),
+            eq(projectInvitations.status, "pending")
         ))
         .returning();
     return result[0];
@@ -105,3 +107,24 @@ export const updateInvitationtokenhash = async (id: string, tokenhash: any) => {
         .returning();
     return result[0];
 };
+
+
+export const getInvitationsForEmail = async (email: string) => {
+    return db.select({
+        id: projectInvitations.id,
+        projectId: projectInvitations.projectId,
+        projectName: projects.name,
+        email: projectInvitations.email,
+        role: projectInvitations.role,
+        invitedBy: projectInvitations.invitedBy,
+        inviterName: users.username,
+        status: projectInvitations.status,
+        expiresAt: projectInvitations.expiresAt,
+        acceptedAt: projectInvitations.acceptedAt,
+        createdAt: projectInvitations.createdAt,
+    }).from(projectInvitations)
+        .innerJoin(projects, eq(projects.id, projectInvitations.projectId))
+        .leftJoin(users, eq(users.id, projectInvitations.invitedBy))
+        .where(eq(projectInvitations.email, email));
+};
+
