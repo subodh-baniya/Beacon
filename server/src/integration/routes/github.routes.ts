@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { eq, lt } from "drizzle-orm";
 import db from "../../config/db.connect.js";
 import { githubOAuthStates, projectGithubConnections } from "../../db/schema/github-integration.schema.js";
@@ -9,6 +9,7 @@ import { getGitHubOAuthApp } from "../github.oauth.js";
 import { IntegrationAccessError, requireProjectRole } from "../services/google.services.access.js";
 import {
   deletePendingGitHubState,
+  exchangeGitHubCode,
   encryptGitHubToken,
   githubApi,
   GitHubIntegrationError,
@@ -44,16 +45,23 @@ githubRouter.get(
     const callbackUrl = process.env.GITHUB_CALLBACK_URL!;
 
     const state = randomBytes(32).toString("hex");
+    const codeVerifier = randomBytes(32).toString("base64url");
+    const codeChallenge = createHash("sha256").update(codeVerifier).digest("base64url");
     await db.delete(githubOAuthStates).where(lt(githubOAuthStates.expiresAt, new Date()));
     await db.insert(githubOAuthStates).values({
       state,
       userId: req.user.userId,
       projectId,
+      codeVerifier,
       expiresAt: new Date(Date.now() + 10 * 60 * 1000),
     });
 
     const { url } = githubOAuthApp.getWebFlowAuthorizationUrl({ state, redirectUrl: callbackUrl });
-    res.json({ url });
+    const authorizationUrl = new URL(url);
+    authorizationUrl.searchParams.set("scope", "offline_access");
+    authorizationUrl.searchParams.set("code_challenge", codeChallenge);
+    authorizationUrl.searchParams.set("code_challenge_method", "S256");
+    res.json({ url: authorizationUrl.toString() });
   }),
 );
 
@@ -69,22 +77,19 @@ githubRouter.get(
       return res.redirect(url.toString());
     };
 
-    if (!pending || pending.expiresAt <= new Date()) return finish("invalid_state");
+    if (!pending || pending.expiresAt <= new Date() || !pending.codeVerifier) return finish("invalid_state");
     if (req.query.error) return finish("cancelled", pending.projectId);
     const code = String(req.query.code ?? "");
     if (!code) return finish("error", pending.projectId);
     await requireProjectRole(pending.userId, pending.projectId, ["owner", "supervisor"]);
 
-    const { authentication } = await getGitHubOAuthApp().createToken({ code, state });
-    if (!authentication.token || !authentication.refreshToken || !authentication.expiresAt || !authentication.refreshTokenExpiresAt) {
-      throw new GitHubIntegrationError(502, "GitHub did not return expiring access and refresh tokens");
-    }
+    const tokens = await exchangeGitHubCode(code, pending.codeVerifier);
 
-    // Validate the identity returned by this authorization before saving the connection.
+    // Validate the identity returned by this authorization before saving the connection
     const profileResponse = await fetch("https://api.github.com/user", {
       headers: {
         Accept: "application/vnd.github+json",
-        Authorization: `Bearer ${authentication.token}`,
+        Authorization: `Bearer ${tokens.accessToken}`,
         "X-GitHub-Api-Version": "2022-11-28",
       },
     });
@@ -95,10 +100,10 @@ githubRouter.get(
     }
 
     const now = new Date();
-    const encryptedAccessToken = encryptGitHubToken(authentication.token);
-    const encryptedRefreshToken = encryptGitHubToken(authentication.refreshToken);
-    const accessTokenExpiresAt = new Date(authentication.expiresAt);
-    const refreshTokenExpiresAt = new Date(authentication.refreshTokenExpiresAt);
+    const encryptedAccessToken = encryptGitHubToken(tokens.accessToken);
+    const encryptedRefreshToken = encryptGitHubToken(tokens.refreshToken);
+    const accessTokenExpiresAt = tokens.accessTokenExpiresAt;
+    const refreshTokenExpiresAt = tokens.refreshTokenExpiresAt;
     await db.insert(projectGithubConnections).values({
       projectId: pending.projectId,
       connectedBy: pending.userId,
