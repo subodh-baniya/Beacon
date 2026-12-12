@@ -41,6 +41,11 @@ import { googleRouter}  from './integration/routes/google.oauth.routes.js';
 import googleDriveRouter from './integration/routes/google.drive.routes.js';
 import googleUserIntegrationRouter from './integration/routes/google.user-integration.routes.js';
 app.use('/api/v1/integrations/google', googleRouter);
+import { googleDataRouter } from './integration/routes/google.data.routes.js';
+app.use('/api/v1/integrations/google', googleDataRouter);
+
+import { githubRouter } from './integration/routes/github.routes.js';
+app.use('/api/v1/integrations/github', githubRouter);
 app.use('/api/v1', googleDriveRouter);
 app.use('/api/v1', googleUserIntegrationRouter);
 

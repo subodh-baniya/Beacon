@@ -31,7 +31,7 @@ const { projectId,purpose } = req.params;
     const client = createGoogleOAuthClient();
     const url = client.generateAuthUrl({
       access_type: "offline",
-      include_granted_scopes: true,
+      include_granted_scopes: false,
       prompt: "consent",
       scope: googleScopesForPurpose(purpose as "drive" | "email" | "calendar"),
       state
