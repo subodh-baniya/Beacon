@@ -1,6 +1,116 @@
+import axios from 'axios'
 import api, { type ApiResponse } from './api'
 
 export type GooglePurpose = 'drive' | 'email' | 'calendar'
+
+export interface GitHubRepository {
+  id: number
+  name: string
+  full_name: string
+  description: string | null
+  html_url: string
+  private: boolean
+  language: string | null
+  default_branch: string
+  updated_at: string
+  stargazers_count: number
+}
+
+export interface GitHubConnection {
+  status: 'connected' | 'reconnect_required' | 'not_connected'
+  login?: string
+  name?: string | null
+}
+
+export interface GitHubRepositoryDetails extends GitHubRepository {
+  forks_count: number
+  open_issues_count: number
+  license: { name: string } | null
+  topics?: string[]
+  languages?: Record<string, number>
+}
+
+export interface GitHubCommit {
+  sha: string
+  html_url: string
+  commit: { message: string; author?: { name?: string; date?: string } }
+}
+
+export interface GitHubBranch { name: string; commit: { sha: string } }
+export interface GitHubContributor { login: string; avatar_url: string; html_url: string; contributions: number }
+export interface GitHubReadme { name: string; html_url: string; content: string; encoding: string }
+
+function githubPath(projectId: string): string {
+  return `/integrations/github/projects/${encodeURIComponent(projectId)}`
+}
+
+export async function getGitHubStatus(projectId: string, accessToken: string): Promise<GitHubConnection> {
+  const response = await api.get<GitHubConnection>(`${githubPath(projectId)}/status`, { headers: { Authorization: `Bearer ${accessToken}` } })
+  return response.data
+}
+
+export async function getGitHubConnectUrl(projectId: string, accessToken: string): Promise<string> {
+  const response = await api.get<{ url: string }>(`${githubPath(projectId)}/connect`, { headers: { Authorization: `Bearer ${accessToken}` } })
+  if (!response.data.url) throw new Error('Could not start GitHub authorization.')
+  return response.data.url
+}
+
+export async function disconnectGitHub(projectId: string, accessToken: string): Promise<void> {
+  await api.delete(githubPath(projectId), { headers: { Authorization: `Bearer ${accessToken}` } })
+}
+
+export async function getGitHubRepositories(projectId: string, accessToken: string): Promise<GitHubRepository[]> {
+  const response = await api.get<GitHubRepository[] | { repositories: GitHubRepository[] }>(`${githubPath(projectId)}/repos`, { headers: { Authorization: `Bearer ${accessToken}` } })
+  return Array.isArray(response.data) ? response.data : response.data.repositories
+}
+
+export async function getSelectedGitHubRepositories(projectId: string, accessToken: string): Promise<GitHubRepository[]> {
+  const response = await api.get<{ repositories: GitHubRepository[] }>(`${githubPath(projectId)}/repositories`, { headers: { Authorization: `Bearer ${accessToken}` } })
+  return response.data.repositories
+}
+
+export async function selectGitHubRepository(projectId: string, repository: GitHubRepository, accessToken: string): Promise<void> {
+  await api.post(`${githubPath(projectId)}/repositories`, { repositoryId: String(repository.id), fullName: repository.full_name }, { headers: { Authorization: `Bearer ${accessToken}` } })
+}
+
+export async function removeGitHubRepository(projectId: string, repositoryId: string, accessToken: string): Promise<void> {
+  await api.delete(`${githubPath(projectId)}/repositories/${encodeURIComponent(repositoryId)}`, { headers: { Authorization: `Bearer ${accessToken}` } })
+}
+
+export async function getGitHubRepositoryDetails(projectId: string, fullName: string, accessToken: string): Promise<GitHubRepositoryDetails> {
+  const [owner, repo] = fullName.split('/')
+  const response = await api.get<GitHubRepositoryDetails>(`${githubPath(projectId)}/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`, { headers: { Authorization: `Bearer ${accessToken}` } })
+  return response.data
+}
+
+export async function getGitHubCommits(projectId: string, fullName: string, accessToken: string): Promise<GitHubCommit[]> {
+  const [owner, repo] = fullName.split('/')
+  const response = await api.get<GitHubCommit[]>(`${githubPath(projectId)}/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/commits`, { params: { per_page: 10 }, headers: { Authorization: `Bearer ${accessToken}` } })
+  return response.data
+}
+
+export async function getGitHubBranches(projectId: string, fullName: string, accessToken: string): Promise<GitHubBranch[]> {
+  const [owner, repo] = fullName.split('/')
+  const response = await api.get<GitHubBranch[]>(`${githubPath(projectId)}/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/branches`, { params: { per_page: 100 }, headers: { Authorization: `Bearer ${accessToken}` } })
+  return response.data
+}
+
+export async function getGitHubContributors(projectId: string, fullName: string, accessToken: string): Promise<GitHubContributor[]> {
+  const [owner, repo] = fullName.split('/')
+  const response = await api.get<GitHubContributor[]>(`${githubPath(projectId)}/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contributors`, { params: { per_page: 20 }, headers: { Authorization: `Bearer ${accessToken}` } })
+  return response.data
+}
+
+export async function getGitHubReadme(projectId: string, fullName: string, accessToken: string): Promise<GitHubReadme | null> {
+  const [owner, repo] = fullName.split('/')
+  try {
+    const response = await api.get<GitHubReadme>(`${githubPath(projectId)}/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/readme`, { headers: { Authorization: `Bearer ${accessToken}` } })
+    return response.data
+  } catch (error: unknown) {
+    if (axios.isAxiosError(error) && error.response?.status === 404) return null
+    throw error
+  }
+}
 
 export async function getGoogleConnectUrl(projectId: string, purpose: GooglePurpose, accessToken: string): Promise<string> {
   const response = await api.get<ApiResponse<{ url: string }>>(

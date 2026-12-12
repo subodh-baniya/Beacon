@@ -73,7 +73,28 @@ This document describes the implemented routes in this development pass. Some le
 | `GET /projects/:projectId/integrations/google/calendar/events?calendarId=…` | Yes | Project member; caller's Calendar account | Query calendar ID | Up to 50 upcoming events; 400/409. |
 | `POST /projects/:projectId/integrations/google/calendar/events` | Yes | Owner or supervisor; caller's Calendar account | `{calendarId,summary,description?,start,end,timeZone,confirmed:true}` | `{status:201,message,data:{id,summary,start,end,htmlLink}}`; validates date range and requires confirmation. |
 
-The older mixed `google.resources.routes.ts` remains unmounted because it uses project-wide credential selection for Gmail/Calendar operations. Separate user-scoped routes are mounted for Gmail messages and Calendar events. GitHub is excluded from this work.
+The older mixed `google.resources.routes.ts` remains unmounted because it uses project-wide credential selection for Gmail/Calendar operations. Separate user-scoped routes are mounted for Gmail messages and Calendar events.
+
+## GitHub integration
+
+All GitHub endpoints are mounted at `/integrations/github`. They use the existing JWT bearer token and project membership checks. The OAuth callback is provider-facing and consumes a one-time server-side state value; GitHub access and refresh tokens are encrypted in the database and never returned to the client.
+
+| Method and URL | Auth | Required role | Parameters/body | Success / errors |
+| --- | --- | --- | --- | --- |
+| `GET /projects/:projectId/connect` | Yes | Owner | Path `projectId` | `{url}` authorization URL; OAuth state and PKCE verifier are stored server-side. |
+| `GET /callback` | GitHub OAuth state | — | `code`, `state`, or provider `error` | Redirects to `/projects/:projectId?github=connected|cancelled|invalid_state|error`; does not modify the Beacon login session. |
+| `GET /projects/:projectId/status` | Yes | Project member | Path `projectId` | `{status:"connected",login,name}` or `{status:"not_connected"}`; no credentials. |
+| `DELETE /projects/:projectId` | Yes | Owner | Path `projectId` | Disconnects and cascades selected repository records. |
+| `GET /projects/:projectId/repos` | Yes | Project member | Optional `page`, `per_page` | Accessible account repositories from GitHub. |
+| `GET /projects/:projectId/repositories` | Yes | Project member | Path `projectId` | `{repositories:[...]}` repositories selected for this project. |
+| `POST /projects/:projectId/repositories` | Yes | Owner | `{repositoryId,fullName}` | Verifies the repository against the connected account and stores it once. |
+| `DELETE /projects/:projectId/repositories/:repositoryId` | Yes | Owner | Numeric GitHub repository ID | Removes the project selection. |
+| `GET /projects/:projectId/repos/:owner/:repo` | Yes | Project member | Selected repository only | Repository details, default branch, and language byte counts. |
+| `GET /projects/:projectId/repos/:owner/:repo/commits` | Yes | Project member | Optional `page`, `per_page`, `sha` | Selected repository commit history. |
+| `GET /projects/:projectId/repos/:owner/:repo/branches` | Yes | Project member | Optional `page`, `per_page` | Selected repository branches. |
+| `GET /projects/:projectId/repos/:owner/:repo/contributors` | Yes | Project member | Optional `page`, `per_page` | Selected repository contributors. |
+| `GET /projects/:projectId/repos/:owner/:repo/readme` | Yes | Project member | Selected repository only | GitHub README metadata and base64 content. |
+| `GET /projects/:projectId/repos/:owner/:repo/pulls` | Yes | Project member | Optional `state`, `page`, `per_page` | Selected repository pull requests. |
 
 ## Response conventions
 
