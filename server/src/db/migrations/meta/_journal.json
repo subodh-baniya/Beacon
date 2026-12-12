@@ -54,15 +54,15 @@
     {
       "idx": 7,
       "version": "7",
-      "when": 1796830000000,
-      "tag": "0007_github_app_integration",
+      "when": 1796989301060,
+      "tag": "0007_woozy_scalphunter",
       "breakpoints": true
     },
     {
       "idx": 8,
       "version": "7",
-      "when": 1796831000000,
-      "tag": "0008_drop_github_code_verifier",
+      "when": 1796989524674,
+      "tag": "0008_clever_king_bedlam",
       "breakpoints": true
     }
   ]

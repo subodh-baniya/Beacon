@@ -1,7 +1,11 @@
 import { and, desc, eq } from "drizzle-orm";
 import db from "../../config/db.connect.js";
 import { projectMembers } from "../../db/schema/projects.schema.js";
-import { projectGoogleConnections } from "../../db/schema/google-integration.schema.js";
+import { getGoogleConnectionsForProjects, getProjectGoogleConnections, getProjectConnectionStatus } from "../repositary/projectconnections.repositary.js";
+import {
+  projectGoogleConnections,
+  projectGoogleResources,
+} from "../../db/schema/google-integration.schema.js";
 import {
   createGoogleOAuthClient,
   decryptGoogleToken,
@@ -83,4 +87,79 @@ export async function googleClientForProject(projectId: string) {
     throw error;
   }
   return client;
+}
+
+
+// function to check if a file is inside an attached folder for a project
+export async function fileIsInsideAttachedFolder(
+  projectId: string,
+  fileId: string,
+  drive: any,
+) {
+  const folders = await db.select({ id: projectGoogleResources.providerResourceId })
+    .from(projectGoogleResources)
+    .where(and(
+      eq(projectGoogleResources.projectId, projectId),
+      eq(projectGoogleResources.resourceType, "drive_folder"),
+    ));
+  const allowed = new Set(folders.map((folder) => folder.id));
+  const pending = [fileId];
+  const visited = new Set<string>();
+
+  while (pending.length && visited.size < 100) {
+    const currentId = pending.shift()!;
+    if (allowed.has(currentId)) return true;
+    if (visited.has(currentId)) continue;
+    visited.add(currentId);
+    if (!/^[A-Za-z0-9_-]+$/.test(currentId)) return false;
+    const { data } = await drive.files.get({
+      fileId: currentId,
+      fields: "id,parents,mimeType",
+      supportsAllDrives: true,
+    });
+    for (const parentId of data.parents ?? []) {
+      if (allowed.has(parentId)) return true;
+      pending.push(parentId);
+    }
+  }
+  return false;
+}
+
+
+
+function filterVisibleGoogleConnections(connections: Awaited<ReturnType<typeof getProjectGoogleConnections>>, userId: string) {
+  return connections.flatMap((connection) => {
+    const purposes = connection.purposes.flatMap((purpose) => {
+      if (purpose === "drive") return [purpose];
+      if ((purpose === "email" || purpose === "calendar") && connection.connectedBy === userId) return [purpose];
+      if (purpose === "all" && connection.scopes.some((scope) => scope.includes("/drive"))) return ["drive"];
+      return [];
+    });
+    if (purposes.length === 0) return [];
+    return [{
+      id: connection.id,
+      connectedBy: connection.connectedBy,
+      googleAccountId: connection.googleAccountId,
+      email: connection.email,
+      purposes,
+      status: connection.status,
+      createdAt: connection.createdAt,
+      updatedAt: connection.updatedAt,
+    }];
+  });
+}
+
+export async function listVisibleGoogleConnections(projectId: string, userId: string) {
+  const connections = await getProjectGoogleConnections(projectId);
+  return filterVisibleGoogleConnections(connections, userId);
+}
+
+export async function getGoogleConnectionStatus(projectId: string, accountId: string) {
+  const [connection] = await getProjectConnectionStatus(projectId, accountId);
+  return connection ?? null;
+}
+
+export async function listVisibleGoogleConnectionsForProjects(projectIds: string[], userId: string) {
+  const connections = await getGoogleConnectionsForProjects(projectIds);
+  return filterVisibleGoogleConnections(connections, userId);
 }

@@ -55,8 +55,7 @@ export const EmailService = {
         token,
         expiresAt,
     }: InvitationEmailInput) {
-        const invitationUrl = new URL("/invitations/accept", `${getClientUrl()}/`);
-        invitationUrl.searchParams.set("invitationId", invitationId);
+        const invitationUrl = new URL(`/invitations/accept/${encodeURIComponent(invitationId)}`, `${getClientUrl()}/`);
         invitationUrl.searchParams.set("token", token);
 
         await getTransporter().sendMail({

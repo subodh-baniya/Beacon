@@ -15,3 +15,9 @@ export async function exchangeAccessCode(accessTokenCode: string, userId: string
 
   return response.data.data.accessToken
 }
+
+export async function logoutRequest(accessToken: string): Promise<void> {
+  await api.post('/auth/logout', undefined, {
+    headers: { Authorization: `Bearer ${accessToken}` },
+  })
+}

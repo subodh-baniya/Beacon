@@ -1,7 +1,7 @@
 import type { ProjectRole } from './project'
 
 export type InvitationRole = Exclude<ProjectRole, 'owner'>
-export type InvitationStatus = 'pending' | 'accepted' | 'revoked'
+export type InvitationStatus = 'pending' | 'accepted' | 'revoked' | 'expired'
 
 export interface ProjectInvitation {
   id: string
@@ -14,6 +14,7 @@ export interface ProjectInvitation {
   acceptedAt: string | null
   createdAt: string
   projectName?: string
+  inviterName?: string | null
 }
 
 export interface CreateInvitationInput {

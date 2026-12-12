@@ -7,11 +7,14 @@ import {
     getInvitationById,
     getInvitationByToken,
     getInvitationsByProjectId,
+    getInvitationsForCurrentUser,
     getPendingInvitation,
     updateInvitationStatus,
 } from "../controller/invitation.controller.js";
 
 export const invitationRouter = Router();
+
+invitationRouter.get("/", authenticate, getInvitationsForCurrentUser);
 
 invitationRouter.post("/create-invitation", authenticate, createInvitation);
 invitationRouter.get("/by-id/:id", authenticate, getInvitationById);
