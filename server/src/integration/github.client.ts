@@ -40,6 +40,59 @@ export function decryptGitHubToken(value: string) {
   return Buffer.concat([decipher.update(payload.subarray(28)), decipher.final()]).toString("utf8");
 }
 
+type GitHubCodeExchangeResponse = {
+  access_token?: string;
+  refresh_token?: string;
+  expires_in?: number;
+  refresh_token_expires_in?: number;
+  error?: string;
+  error_description?: string;
+};
+
+export async function exchangeGitHubCode(code: string, codeVerifier: string) {
+  const clientId = process.env.GITHUB_CLIENT_ID;
+  const clientSecret = process.env.GITHUB_CLIENT_SECRET;
+  const redirectUrl = process.env.GITHUB_CALLBACK_URL;
+  if (!clientId || !clientSecret || !redirectUrl) {
+    throw new Error("GitHub App OAuth settings are incomplete");
+  }
+
+  const response = await fetch("https://github.com/login/oauth/access_token", {
+    method: "POST",
+    headers: {
+      Accept: "application/json",
+      "Content-Type": "application/x-www-form-urlencoded",
+    },
+    body: new URLSearchParams({
+      client_id: clientId,
+      client_secret: clientSecret,
+      code,
+      redirect_uri: redirectUrl,
+      code_verifier: codeVerifier,
+    }),
+  });
+  const result = await response.json() as GitHubCodeExchangeResponse;
+  if (!response.ok || result.error) {
+    throw new GitHubIntegrationError(502, result.error_description ?? "GitHub token exchange failed");
+  }
+  if (
+    !result.access_token || !result.refresh_token ||
+    !Number.isFinite(result.expires_in) || !result.expires_in ||
+    !Number.isFinite(result.refresh_token_expires_in) || !result.refresh_token_expires_in
+  ) {
+    throw new GitHubIntegrationError(502, "GitHub did not return expiring access and refresh tokens");
+  }
+
+  const responseDate = response.headers.get("date");
+  const now = responseDate ? Date.parse(responseDate) : Date.now();
+  return {
+    accessToken: result.access_token,
+    refreshToken: result.refresh_token,
+    accessTokenExpiresAt: new Date(now + result.expires_in * 1000),
+    refreshTokenExpiresAt: new Date(now + result.refresh_token_expires_in * 1000),
+  };
+}
+
 async function refreshGitHubConnection(projectId: string, connection: typeof projectGithubConnections.$inferSelect) {
   if (connection.refreshTokenExpiresAt <= new Date()) {
     throw new GitHubIntegrationError(409, "GitHub authorization expired; reconnect this project");
