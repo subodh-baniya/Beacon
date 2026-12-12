@@ -19,6 +19,7 @@
   "license": "ISC",
   "dependencies": {
     "@googleapis/docs": "^14.1.1",
+    "@octokit/oauth-app": "^8.0.4",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",
     "dotenv": "^18.0.7",

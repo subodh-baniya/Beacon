@@ -1,0 +1,2 @@
+CREATE TYPE "public"."github_connection_status" AS ENUM('connected', 'reconnect_required');--> statement-breakpoint
+ALTER TABLE "project_github_connections" ADD COLUMN "status" "github_connection_status" DEFAULT 'connected' NOT NULL;

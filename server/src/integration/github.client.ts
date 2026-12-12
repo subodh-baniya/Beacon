@@ -95,12 +95,24 @@ export async function exchangeGitHubCode(code: string, codeVerifier: string) {
 
 async function refreshGitHubConnection(projectId: string, connection: typeof projectGithubConnections.$inferSelect) {
   if (connection.refreshTokenExpiresAt <= new Date()) {
+    await db.update(projectGithubConnections).set({ status: "reconnect_required", updatedAt: new Date() })
+      .where(eq(projectGithubConnections.projectId, projectId));
     throw new GitHubIntegrationError(409, "GitHub authorization expired; reconnect this project");
   }
 
-  const { authentication } = await getGitHubOAuthApp().refreshToken({
-    refreshToken: decryptGitHubToken(connection.encryptedRefreshToken),
-  });
+  let authentication;
+  try {
+    ({ authentication } = await getGitHubOAuthApp().refreshToken({
+      refreshToken: decryptGitHubToken(connection.encryptedRefreshToken),
+    }));
+  } catch (error: any) {
+    if (error?.status === 401 || error?.response?.data?.error === "invalid_grant") {
+      await db.update(projectGithubConnections).set({ status: "reconnect_required", updatedAt: new Date() })
+        .where(eq(projectGithubConnections.projectId, projectId));
+      throw new GitHubIntegrationError(409, "GitHub authorization was revoked; reconnect this project");
+    }
+    throw error;
+  }
   if (!authentication.token || !authentication.refreshToken || !authentication.expiresAt || !authentication.refreshTokenExpiresAt) {
     throw new GitHubIntegrationError(502, "GitHub did not return refreshed expiring tokens");
   }
@@ -118,6 +130,7 @@ export async function githubAccessTokenForProject(projectId: string) {
   const [connection] = await db.select().from(projectGithubConnections)
     .where(eq(projectGithubConnections.projectId, projectId));
   if (!connection) throw new GitHubIntegrationError(409, "GitHub is not connected for this project");
+  if (connection.status !== "connected") throw new GitHubIntegrationError(409, "GitHub authorization expired; reconnect this project");
   if (connection.accessTokenExpiresAt.getTime() - Date.now() < 60_000) {
     return refreshGitHubConnection(projectId, connection);
   }
@@ -139,6 +152,10 @@ export async function githubApi<T>(projectId: string, path: string): Promise<T> 
     const message = response.status === 401
       ? "GitHub authorization is no longer valid; reconnect this project"
       : payload.message ?? "GitHub API request failed";
+    if (response.status === 401) {
+      await db.update(projectGithubConnections).set({ status: "reconnect_required", updatedAt: new Date() })
+        .where(eq(projectGithubConnections.projectId, projectId));
+    }
     throw new GitHubIntegrationError(status, message);
   }
   return response.json() as Promise<T>;
