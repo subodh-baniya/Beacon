@@ -15,7 +15,7 @@ import IntegrationsPage from '../pages/IntegrationsPage'
 function ProtectedDashboard() {
   const { isAuthenticated, isLoading } = useAuth()
   const location = useLocation()
-  if (isLoading) return <div className="grid min-h-screen place-items-center bg-slate-50 text-sm text-slate-500" role="status">Preparing your workspace…</div>
+  if (isLoading) return <div className="grid min-h-screen place-items-center bg-canvas text-sm text-slate-500" role="status">Preparing your workspace…</div>
   if (!isAuthenticated) {
     sessionStorage.setItem('beacon.after-login-route', `${location.pathname}${location.search}`)
     return <Navigate to="/login" replace />
