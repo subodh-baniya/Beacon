@@ -5,7 +5,6 @@ import DashboardPage from '../pages/DashboardPage'
 import ProjectsPage from '../pages/ProjectsPage'
 import ProjectDetailsPage from '../pages/ProjectDetailsPage'
 import { AuthProvider } from '../context/AuthProvider'
-import { ToastProvider } from '../context/ToastProvider'
 import { useAuth } from '../context/useAuth'
 import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom'
 import InvitationsPage from '../pages/InvitationsPage'
@@ -24,7 +23,7 @@ function ProtectedDashboard() {
 }
 
 function AppRoutes() {
-  return <AuthProvider><BrowserRouter><ToastProvider>
+  return <AuthProvider><BrowserRouter>
     <Routes>
       <Route path="/" element={<HomePage />} />
       <Route path="/login" element={<LoginPage />} />
@@ -40,7 +39,7 @@ function AppRoutes() {
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
-  </ToastProvider></BrowserRouter></AuthProvider>
+  </BrowserRouter></AuthProvider>
 }
 
 export default AppRoutes

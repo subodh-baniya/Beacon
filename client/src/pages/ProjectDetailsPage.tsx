@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { ArrowLeft, Cable, FolderKanban, Info, Users } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
@@ -49,6 +49,7 @@ function ProjectDetailsPage() {
   const [loadedProjectId, setLoadedProjectId] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [activeTab, setActiveTab] = useState<ProjectTab>(() => readInitialTab(searchParams))
+  const handledGoogleResult = useRef<string | null>(null)
 
   useEffect(() => {
     if (!projectId || !accessToken) return
@@ -84,7 +85,10 @@ function ProjectDetailsPage() {
       invalid_state: 'Google authorization expired. Please try again.',
       error: 'Google could not be connected. Please try again.',
     }
-    toast(messages[googleResult] ?? 'Google authorization returned an unknown result.', googleResult === 'connected' ? 'success' : 'error')
+    if (handledGoogleResult.current !== googleResult) {
+      handledGoogleResult.current = googleResult
+      toast(messages[googleResult] ?? 'Google authorization returned an unknown result.', googleResult === 'connected' ? 'success' : 'error')
+    }
 
     const nextParams = new URLSearchParams(searchParams)
     nextParams.delete('google')

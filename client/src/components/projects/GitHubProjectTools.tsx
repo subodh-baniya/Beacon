@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useToast } from '../../context/useToast'
 import { getErrorMessage } from '../../services/error.service'
@@ -46,6 +46,7 @@ function GitHubProjectTools({ projectId, accessToken, canManage }: GitHubProject
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const handledResult = useRef<string | null>(null)
 
   const load = useCallback(async () => {
     if (!accessToken) return
@@ -90,7 +91,10 @@ function GitHubProjectTools({ projectId, accessToken, canManage }: GitHubProject
       invalid_state: 'GitHub authorization expired. Please try again.',
       error: 'GitHub could not be connected. Please try again.',
     }
-    toast(messages[result] ?? 'GitHub authorization returned an unknown result.', result === 'connected' ? 'success' : 'error')
+    if (handledResult.current !== result) {
+      handledResult.current = result
+      toast(messages[result] ?? 'GitHub authorization returned an unknown result.', result === 'connected' ? 'success' : 'error')
+    }
     navigate({ pathname: location.pathname, hash: location.hash }, { replace: true })
   }, [location.hash, location.pathname, location.search, navigate, toast])
 
