@@ -1,5 +1,4 @@
-import { and, desc, eq } from "drizzle-orm";
-import db from "../../config/db.connect.js";
+import { and, eq, or, arrayContains } from "drizzle-orm";import db from "../../config/db.connect.js";
 import { projectMembers } from "../../db/schema/projects.schema.js";
 import { getGoogleConnectionsForProjects, getProjectGoogleConnections, getProjectConnectionStatus } from "../repositary/projectconnections.repositary.js";
 import {
@@ -10,7 +9,7 @@ import {
   createGoogleOAuthClient,
   decryptGoogleToken,
   encryptGoogleToken,
-} from "../google.client.js";
+} from "../services/google.services.client.js";
 
 type ProjectRole = "owner" | "supervisor" | "member";
 
@@ -36,15 +35,31 @@ export async function requireProjectRole(userId: string, projectId: string, allo
   return membership.role;
 }
 
-export async function googleClientForProject(projectId: string) {
-  const [connection] = await db.select().from(projectGoogleConnections)
-    .where(and(
-      eq(projectGoogleConnections.projectId, projectId),
-      eq(projectGoogleConnections.status, "connected"),
-    ))
-    .orderBy(desc(projectGoogleConnections.updatedAt))
-    .limit(1);
-
+export async function googleClientForProject(
+  projectId: string,
+  purpose?: "drive" | "email" | "calendar",
+  connectedByUserId?: string,
+) {
+  const connectionFilters = [
+    eq(projectGoogleConnections.projectId, projectId),
+    eq(projectGoogleConnections.status, "connected"),
+  ];
+  if (purpose) {
+    if ((purpose === "email" || purpose === "calendar") && !connectedByUserId) {
+      throw new IntegrationAccessError(401, "The connected user is required for this Google integration");
+    }
+    if ((purpose === "email" || purpose === "calendar") && connectedByUserId) {
+      connectionFilters.push(eq(projectGoogleConnections.connectedBy, connectedByUserId));
+    }
+    connectionFilters.push(or(
+      arrayContains(projectGoogleConnections.purpose, [purpose]),
+      arrayContains(projectGoogleConnections.purpose, ["all"]),
+    )!);
+  }
+  const [connection] = await db
+    .select()
+    .from(projectGoogleConnections)
+    .where(and(...connectionFilters));
   if (!connection?.encryptedRefreshToken) {
     throw new IntegrationAccessError(409, "Google must be connected for this project");
   }
@@ -52,42 +67,47 @@ export async function googleClientForProject(projectId: string) {
   let encryptedRefreshToken = connection.encryptedRefreshToken;
   if (!encryptedRefreshToken.startsWith("v1:")) {
     encryptedRefreshToken = encryptGoogleToken(encryptedRefreshToken);
-    await db.update(projectGoogleConnections).set({
-      encryptedRefreshToken,
-      accessToken: null,
-      tokenExpiry: null,
-      updatedAt: new Date(),
-    }).where(eq(projectGoogleConnections.id, connection.id));
+    await db.update(projectGoogleConnections)
+      .set({
+        encryptedRefreshToken,
+        accessToken: null,
+        tokenExpiry: null,
+        updatedAt: new Date(),
+      })
+      .where(eq(projectGoogleConnections.id, connection.id));
   }
 
   const client = createGoogleOAuthClient();
-  client.setCredentials({ refresh_token: decryptGoogleToken(encryptedRefreshToken) });
+  client.setCredentials({
+    refresh_token: decryptGoogleToken(encryptedRefreshToken),
+  });
   let tokenUpdate: Promise<unknown> = Promise.resolve();
   client.on("tokens", (tokens) => {
     if (tokens.refresh_token) {
-      tokenUpdate = db.update(projectGoogleConnections).set({
-        encryptedRefreshToken: encryptGoogleToken(tokens.refresh_token),
-        updatedAt: new Date(),
-      }).where(eq(projectGoogleConnections.id, connection.id));
+      tokenUpdate = db.update(projectGoogleConnections)
+        .set({
+          encryptedRefreshToken: encryptGoogleToken(tokens.refresh_token),
+          updatedAt: new Date(),
+        })
+        .where(eq(projectGoogleConnections.id, connection.id));
     }
   });
-
   try {
     await client.getAccessToken();
     await tokenUpdate;
   } catch (error: any) {
     const reason = error?.response?.data?.error ?? error?.message;
     if (reason === "invalid_grant") {
-      await db.update(projectGoogleConnections).set({
-        status: "reconnect_required",
-        updatedAt: new Date(),
-      }).where(eq(projectGoogleConnections.id, connection.id));
+      await db.update(projectGoogleConnections)
+        .set({ status: "reconnect_required", updatedAt: new Date() })
+        .where(eq(projectGoogleConnections.id, connection.id));
       throw new IntegrationAccessError(409, "Google access expired or was revoked; reconnect this project");
     }
     throw error;
   }
   return client;
 }
+
 
 
 // function to check if a file is inside an attached folder for a project

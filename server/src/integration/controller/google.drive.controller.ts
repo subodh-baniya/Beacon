@@ -1,6 +1,6 @@
 import { asyncHandler } from "../../utils/asynchandler.js";
 import { apiResponse } from "../../utils/apiResponse.js";
-import { requireProjectRole } from "../google.access.js";
+import { requireProjectRole } from "../services/google.services.access.js";
 import {
   attachDriveFolder,
   getDriveFolders,

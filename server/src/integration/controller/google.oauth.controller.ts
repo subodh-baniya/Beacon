@@ -23,7 +23,6 @@ const { projectId,purpose } = req.params;
 
     await requireProjectRole(userId, projectId, purpose === "drive" ? ["owner"] : ["owner", "supervisor", "member"]);
 
-    // Keep purpose inside the random state value so the callback can recover it from the validated DB record.
     const state = `${crypto.randomBytes(32).toString("hex")}.${purpose}`;
     await deleteExpiredGoogleOauthStates();
     await insertGoogleOauthState(state, userId, projectId);
@@ -31,7 +30,7 @@ const { projectId,purpose } = req.params;
     const client = createGoogleOAuthClient();
     const url = client.generateAuthUrl({
       access_type: "offline",
-      include_granted_scopes: false,
+      include_granted_scopes: true,
       prompt: "consent",
       scope: googleScopesForPurpose(purpose as "drive" | "email" | "calendar"),
       state

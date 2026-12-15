@@ -1,5 +1,5 @@
 import { google } from "googleapis";
-import { googleClientForProject } from "../google.access.js";
+import { googleClientForProject } from "../services/google.services.access.js";
 
 export async function listGmailLabels(projectId: string, userId: string) {
   const auth = await googleClientForProject(projectId, "email", userId);
