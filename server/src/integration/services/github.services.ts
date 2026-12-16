@@ -40,6 +40,7 @@ export async function startGitHubConnection(userId: string, projectId: string) {
   authorizationUrl.searchParams.set("scope", "offline_access");
   authorizationUrl.searchParams.set("code_challenge", codeChallenge);
   authorizationUrl.searchParams.set("code_challenge_method", "S256");
+  authorizationUrl.searchParams.set("prompt", "select_account");
   return authorizationUrl.toString();
 }
 
