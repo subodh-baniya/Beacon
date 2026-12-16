@@ -52,10 +52,10 @@ function InvitationAcceptancePage() {
   }
 
   return <div className="mx-auto max-w-xl rounded-xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-    <p className="text-sm font-medium text-emerald-700">Project invitation</p>
+    <p className="text-sm font-medium text-brand-600">Project invitation</p>
     <h2 className="mt-2 text-2xl font-semibold tracking-tight text-slate-900">Join a project</h2>
-    {loading ? <p role="status" className="mt-5 text-sm text-slate-500">Checking invitation…</p> : invitation ? <><p className="mt-4 text-sm leading-6 text-slate-600">This invitation is for <b>{invitation.email}</b> with the <b className="capitalize">{invitation.role}</b> role{profile?.email ? `, signed in as ${profile.email}` : ''}.</p><p className="mt-2 text-xs text-slate-400">Expires {new Date(invitation.expiresAt).toLocaleDateString()}</p><button type="button" disabled={isAccepting} onClick={() => void handleAccept()} className="mt-6 rounded-lg bg-emerald-800 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-900 disabled:opacity-60">{isAccepting ? 'Joining…' : 'Accept invitation'}</button></> : !displayedError ? <p role="status" className="mt-5 text-sm text-slate-500">Preparing invitation…</p> : null}
-    {displayedError && <p role="alert" className="mt-5 rounded-lg bg-rose-50 px-3.5 py-3 text-sm text-rose-800">{displayedError}</p>}
+    {loading ? <p role="status" className="mt-5 text-sm text-slate-500">Checking invitation…</p> : invitation ? <><p className="mt-4 text-sm leading-6 text-slate-600">This invitation is for <b>{invitation.email}</b> with the <b className="capitalize">{invitation.role}</b> role{profile?.email ? `, signed in as ${profile.email}` : ''}.</p><p className="mt-2 text-xs text-slate-400">Expires {new Date(invitation.expiresAt).toLocaleDateString()}</p><button type="button" disabled={isAccepting} onClick={() => void handleAccept()} className="mt-6 rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-60">{isAccepting ? 'Joining…' : 'Accept invitation'}</button></> : !displayedError ? <p role="status" className="mt-5 text-sm text-slate-500">Preparing invitation…</p> : null}
+    {displayedError && <p role="alert" className="mt-5 rounded-lg bg-error-bg px-3.5 py-3 text-sm text-error">{displayedError}</p>}
   </div>
 }
 

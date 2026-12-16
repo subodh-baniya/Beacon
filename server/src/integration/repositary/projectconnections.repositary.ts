@@ -1,7 +1,7 @@
 import db from "../../config/db.connect.js"
 import { projectGoogleConnections } from "../../db/schema/google-integration.schema.js";
 import { eq, and, inArray } from "drizzle-orm";
-import { GOOGLE_SCOPES } from "../google.client.js";
+import { GOOGLE_SCOPES } from "../services/google.services.client.js";
 
 export const getUniqueProjectConnections = async (projectId: string,accountId: string) => {
   return await db

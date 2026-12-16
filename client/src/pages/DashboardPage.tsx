@@ -1,65 +1,206 @@
 import { useEffect, useState } from 'react'
-import { ArrowUpRight, FolderKanban, Plus, Sparkles } from 'lucide-react'
+import { motion } from 'motion/react'
+import { ArrowRight, Cable, ChevronRight, FolderKanban, Plus, Sparkles } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/useAuth'
 import { getDashboard, type DashboardData } from '../services/dashboard.service'
 import { getErrorMessage } from '../services/error.service'
-import type { Project } from '../types/project'
+import Badge from '../components/ui/Badge'
+import Button from '../components/ui/Button'
+import ButtonLink from '../components/ui/ButtonLink'
+import Card from '../components/ui/Card'
+import EmptyState from '../components/ui/EmptyState'
+import ErrorBanner from '../components/ui/ErrorBanner'
+import LoadingState from '../components/ui/LoadingState'
+import PageHeader from '../components/ui/PageHeader'
+import { fadeUpItem, staggerContainer } from '../components/ui/motionPresets'
 
 function DashboardPage() {
-  const { accessToken, userId } = useAuth()
+  const { accessToken, userId, profile } = useAuth()
   const [dashboard, setDashboard] = useState<DashboardData | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [reloadKey, setReloadKey] = useState(0)
 
   useEffect(() => {
     if (!accessToken) return
     let cancelled = false
+
     void getDashboard(accessToken)
-      .then((data) => { if (!cancelled) setDashboard(data) })
-      .catch((loadError: unknown) => { if (!cancelled) setError(getErrorMessage(loadError, 'Could not load project data.')) })
-      .finally(() => { if (!cancelled) setIsLoading(false) })
-    return () => { cancelled = true }
-  }, [accessToken])
+      .then((data) => {
+        if (!cancelled) setDashboard(data)
+      })
+      .catch((loadError: unknown) => {
+        if (!cancelled) setError(getErrorMessage(loadError, 'Could not load your dashboard.'))
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoading(false)
+      })
 
-  const projects: Project[] = dashboard?.recentProjects ?? []
+    return () => {
+      cancelled = true
+    }
+  }, [accessToken, reloadKey])
 
-  return <div className="space-y-8">
-    <section className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-      <div>
-        <p className="text-sm font-medium text-emerald-700">Your workspace</p>
-        <h2 className="mt-2 text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">Good to see you</h2>
-        <p className="mt-2 text-sm text-slate-500">A clear view of what’s happening across Beacon.</p>
-      </div>
-      <Link to="/projects" className="inline-flex items-center justify-center gap-2 self-start rounded-lg bg-emerald-800 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-emerald-900 sm:self-auto">
-        <Plus size={17} />Create project
-      </Link>
-    </section>
+  const firstName = profile?.name?.trim().split(' ')[0] || 'there'
+  const recentProjects = dashboard?.recentProjects ?? []
 
-    <section aria-label="Workspace summary" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      <article className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm shadow-slate-900/2">
-        <div className="flex items-center justify-between"><span className="text-sm font-medium text-slate-500">Total projects</span><span className="grid size-9 place-items-center rounded-lg bg-slate-50 text-slate-500"><FolderKanban size={18} strokeWidth={1.8} /></span></div>
-        <p className="mt-5 text-3xl font-semibold tracking-tight text-slate-800">{error ? '—' : isLoading ? '…' : dashboard?.totalProjects ?? 0}</p>
-        <p className="mt-1 text-xs text-slate-400">{error ? 'Could not load project data' : 'Projects you belong to'}</p>
-      </article>
-      <article className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm shadow-slate-900/2"><span className="text-sm font-medium text-slate-500">Pending invitations</span><p className="mt-5 text-3xl font-semibold tracking-tight text-slate-800">{error ? '—' : isLoading ? '…' : dashboard?.pendingInvitationCount ?? 0}</p><p className="mt-1 text-xs text-slate-400">Invitations sent to your account</p></article>
-      <article className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm shadow-slate-900/2"><span className="text-sm font-medium text-slate-500">Connected integrations</span><p className="mt-5 text-3xl font-semibold tracking-tight text-slate-800">{error ? '—' : isLoading ? '…' : dashboard?.connectedIntegrationCount ?? 0}</p><p className="mt-1 text-xs text-slate-400">Across your project memberships</p></article>
-      <article className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm shadow-slate-900/2"><p className="text-sm font-medium text-slate-500">Quick actions</p><div className="mt-4 flex flex-wrap gap-x-5 gap-y-3"><Link to="/projects" className="inline-flex items-center gap-1 text-sm font-semibold text-emerald-800 hover:text-emerald-950">View projects <ArrowUpRight size={16} /></Link>{projects[0] && <Link to={`/projects/${projects[0].id}#integrations`} className="inline-flex items-center gap-1 text-sm font-semibold text-emerald-800 hover:text-emerald-950">Manage integrations <ArrowUpRight size={16} /></Link>}</div></article>
-    </section>
+  function handleRetry(): void {
+    setIsLoading(true)
+    setError(null)
+    setReloadKey((value) => value + 1)
+  }
 
-    <section className="rounded-xl border border-slate-200 bg-white shadow-sm shadow-slate-900/2">
-      <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4 sm:px-6">
-        <div>
-          <h3 className="font-semibold text-slate-800">Your projects</h3>
-          <p className="mt-1 text-xs text-slate-500">Open a project to see its members, invitations, and integrations</p>
-        </div>
-        <Link to="/projects" aria-label="View all projects" className="rounded-lg p-2 text-slate-400 hover:bg-slate-50 hover:text-emerald-800"><ArrowUpRight size={17} /></Link>
-      </div>
-      {error ? <p role="alert" className="px-6 py-10 text-center text-sm text-rose-700">{error}</p> : isLoading ? <div role="status" className="space-y-px"><div className="h-16 animate-pulse bg-slate-50"/><div className="h-16 animate-pulse bg-white"/><div className="h-16 animate-pulse bg-slate-50"/></div> : projects.length === 0 ? <div className="flex min-h-52 flex-col items-center justify-center px-5 py-10 text-center"><span className="grid size-11 place-items-center rounded-full bg-emerald-50 text-emerald-700"><Sparkles size={20} strokeWidth={1.7} /></span><p className="mt-4 text-sm font-medium text-slate-700">No projects yet</p><p className="mt-1 max-w-sm text-sm leading-6 text-slate-500">Create a project to start organizing work in Beacon.</p><Link to="/projects" className="mt-4 text-sm font-semibold text-emerald-800 hover:text-emerald-950">Create a project</Link></div> : <ul className="divide-y divide-slate-100">
-        {projects.map((project) => <li key={project.id}><Link to={`/projects/${project.id}`} className="flex items-center justify-between gap-4 px-5 py-4 hover:bg-slate-50 sm:px-6"><span className="min-w-0"><span className="block truncate text-sm font-medium text-slate-800">{project.name}</span><span className="mt-1 block truncate text-xs text-slate-500">{project.description || 'No description provided.'}</span><span className="mt-1 block truncate text-[11px] text-slate-400">Owner · {project.ownerId === userId ? 'You' : project.ownerName || project.ownerEmail || 'Project owner'} · Your role · {project.role} · {project.memberCount} members</span></span><ArrowUpRight size={16} className="shrink-0 text-slate-400" /></Link></li>)}
-      </ul>}
-    </section>
-  </div>
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        eyebrow="Overview"
+        title={`Welcome back, ${firstName}`}
+        description="A simple view of your projects and connected accounts."
+        actions={
+          <ButtonLink to="/projects">
+            <Plus size={16} />
+            New project
+          </ButtonLink>
+        }
+      />
+
+      {error && (
+        <ErrorBanner
+          message={error}
+          action={
+            <Button variant="secondary" size="sm" onClick={handleRetry}>
+              Try again
+            </Button>
+          }
+        />
+      )}
+
+      {isLoading ? (
+        <LoadingState label="Loading your workspace…" />
+      ) : !dashboard ? null : (
+        <motion.div variants={staggerContainer} initial="hidden" animate="show" className="space-y-6">
+          {/* Two real metrics from the dashboard API, plus quick navigation. */}
+          <motion.div variants={fadeUpItem} className="grid gap-4 md:grid-cols-3">
+            <Card className="p-5">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <p className="text-sm font-medium text-slate-500">Total projects</p>
+                  <p className="mt-3 text-3xl font-semibold tracking-tight text-slate-900">
+                    {dashboard?.totalProjects ?? 0}
+                  </p>
+                  <p className="mt-1 text-xs text-slate-400">Projects you belong to</p>
+                </div>
+                <span className="grid size-10 place-items-center rounded-lg bg-brand-50 text-brand-600">
+                  <FolderKanban size={19} strokeWidth={1.8} />
+                </span>
+              </div>
+            </Card>
+
+            <Card className="p-5">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <p className="text-sm font-medium text-slate-500">Connected accounts</p>
+                  <p className="mt-3 text-3xl font-semibold tracking-tight text-slate-900">
+                    {dashboard?.connectedIntegrationCount ?? 0}
+                  </p>
+                  <p className="mt-1 text-xs text-slate-400">Across your projects</p>
+                </div>
+                <span className="grid size-10 place-items-center rounded-lg bg-brand-50 text-brand-600">
+                  <Cable size={19} strokeWidth={1.8} />
+                </span>
+              </div>
+            </Card>
+
+            <Card className="p-5">
+              <p className="text-sm font-medium text-slate-500">Quick navigation</p>
+              <div className="mt-3 space-y-1">
+                <Link
+                  to="/projects"
+                  className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 hover:text-brand-700"
+                >
+                  <FolderKanban size={16} />
+                  <span className="flex-1">Projects</span>
+                  <ChevronRight size={15} className="text-slate-400" />
+                </Link>
+                <Link
+                  to="/integrations"
+                  className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 hover:text-brand-700"
+                >
+                  <Cable size={16} />
+                  <span className="flex-1">Integrations</span>
+                  <ChevronRight size={15} className="text-slate-400" />
+                </Link>
+              </div>
+            </Card>
+          </motion.div>
+
+          <motion.div variants={fadeUpItem}>
+            <Card>
+            <div className="flex items-center justify-between gap-4 border-b border-slate-100 px-5 py-4 sm:px-6">
+              <div>
+                <h2 className="text-sm font-semibold text-slate-800">Recent projects</h2>
+                <p className="mt-0.5 text-xs text-slate-500">The projects you worked with most recently.</p>
+              </div>
+              <Link
+                to="/projects"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-brand-600 hover:text-brand-700"
+              >
+                View all
+                <ArrowRight size={14} />
+              </Link>
+            </div>
+
+            {recentProjects.length === 0 ? (
+              <div className="p-5 sm:p-6">
+                <EmptyState
+                  icon={Sparkles}
+                  title="No projects yet"
+                  description="Create your first project to start working with your team in Beacon."
+                  action={
+                    <ButtonLink to="/projects" size="sm">
+                      Create a project
+                    </ButtonLink>
+                  }
+                />
+              </div>
+            ) : (
+              <ul className="divide-y divide-slate-100">
+                {recentProjects.map((project) => (
+                  <li key={project.id}>
+                    <Link
+                      to={`/projects/${project.id}`}
+                      className="flex items-center gap-4 px-5 py-4 transition-colors hover:bg-slate-50 sm:px-6"
+                    >
+                      <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-slate-100 text-slate-500">
+                        <FolderKanban size={17} strokeWidth={1.8} />
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-medium text-slate-800">{project.name}</p>
+                        <p className="mt-0.5 truncate text-xs text-slate-500">
+                          {project.description || 'No description provided.'}
+                        </p>
+                      </div>
+                      <div className="hidden items-center gap-3 sm:flex">
+                        <Badge tone="brand" className="capitalize">
+                          {project.role ?? 'member'}
+                        </Badge>
+                        <span className="text-xs text-slate-400">
+                          {project.ownerId === userId ? 'You' : project.ownerName || 'Owner'}
+                        </span>
+                      </div>
+                      <ChevronRight size={16} className="shrink-0 text-slate-300" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+            </Card>
+          </motion.div>
+        </motion.div>
+      )}
+    </div>
+  )
 }
 
 export default DashboardPage

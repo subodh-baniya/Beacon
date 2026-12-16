@@ -1,5 +1,5 @@
 import { google } from "googleapis";
-import { IntegrationAccessError, googleClientForProject } from "../google.access.js";
+import { IntegrationAccessError, googleClientForProject } from "../services/google.services.access.js";
 import {
   addProjectDriveFolder,
   findAttachedDriveFolder,

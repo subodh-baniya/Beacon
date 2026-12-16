@@ -1,6 +1,6 @@
 import { asyncHandler } from "../../utils/asynchandler.js";
 import { apiResponse } from "../../utils/apiResponse.js";
-import { requireProjectRole } from "../google.access.js";
+import { requireProjectRole } from "../services/google.services.access.js";
 import { createCalendarEvent, listCalendarEvents, listGmailLabels, listGmailMessages, listGoogleCalendars, sendGmailMessage } from "../services/google.user-integration.service.js";
 
 export const getProjectGmailLabels = asyncHandler(async (req: any, res: any) => {

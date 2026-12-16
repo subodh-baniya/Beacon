@@ -1,10 +1,133 @@
 @import 'tailwindcss';
 
-:root{font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#24342b;background:#f8f8f4;font-synthesis:none;text-rendering:optimizeLegibility;font-optical-sizing:auto;font-weight:400}*{box-sizing:border-box}body{margin:0;min-width:320px;min-height:100vh}button,a{font:inherit}a{color:inherit;text-decoration:none}.home-page,.login-page{min-height:100vh;display:flex;flex-direction:column;overflow:hidden}.site-header,.login-header{height:88px;padding:0 max(7.2vw,32px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #e9ebe5}.brand{display:flex;align-items:center;gap:10px;font-size:21px;font-weight:700;letter-spacing:-1px;color:#294332}.brand-mark{width:22px;height:22px;display:grid;grid-template-columns:1fr 1fr;gap:3px;transform:rotate(-8deg)}.brand-mark i{background:#40634a;border-radius:2px}.brand-mark i:nth-child(2){opacity:.62}.brand-mark i:nth-child(3){opacity:.78}.header-login,.back-home{font-size:12px;font-weight:600;color:#4c6452}.header-login span,.back-home span{margin-left:8px;color:#8d9a8a}.home-hero{width:min(1120px,85.6vw);margin:auto;min-height:570px;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:35px;padding:35px 0}.hero-copy{padding:0 0 10px 2px}.eyebrow{font-size:9px;letter-spacing:.17em;font-weight:700;color:#839081;display:flex;align-items:center;gap:8px}.eyebrow i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#91a883}.hero-copy h1,.login-aside h1{font-size:clamp(46px,6vw,76px);line-height:1.04;letter-spacing:-.065em;font-weight:500;color:#2b3e31;margin:28px 0 20px}.hero-copy h1 em,.login-aside h1 em{font-family:Georgia,serif;font-weight:400;color:#71876d}.hero-copy>p{max-width:420px;color:#7d887e;font-size:14px;line-height:1.8;margin:0}.primary-link{display:inline-flex;align-items:center;gap:30px;margin-top:31px;padding:14px 18px;background:#34513d;color:#fff;border-radius:4px;font-size:12px;font-weight:600;transition:background .2s}.primary-link:hover{background:#263f30}.primary-link span{font-size:17px;line-height:10px}.hero-note{display:flex;align-items:center;gap:9px;color:#929b91;font-size:10px;margin-top:55px}.note-symbol{color:#bf9b5c;font-size:14px}.hero-art{height:430px;position:relative;display:grid;place-items:center}.sun-disc{position:absolute;width:min(29vw,370px);height:min(29vw,370px);border-radius:50%;background:radial-gradient(circle at 35% 33%,#f0f0df 0,#e7ebdc 54%,#dfe7d9 100%)}.orbit{position:absolute;border:1px solid #c9d3c5;border-radius:50%;transform:rotate(-26deg)}.orbit-one{width:430px;height:220px}.orbit-two{width:355px;height:290px;transform:rotate(46deg);border-color:#d8dfd2}.signal-card{position:relative;width:270px;padding:23px 24px 18px;background:#fff;border:1px solid #e9ece5;box-shadow:0 20px 55px #4d674817;border-radius:8px;transform:rotate(-4deg)}.signal-top{display:flex;justify-content:space-between;align-items:center}.signal-icon{width:27px;height:27px;border-radius:7px;display:grid;place-items:center;background:#edf2e9;color:#72876c;font-size:16px}.signal-status{font-size:7px;letter-spacing:.14em;color:#99a296;font-weight:700}.signal-line{height:7px;border-radius:5px;background:#e9ede6;margin-top:20px}.line-long{width:78%}.line-short{width:50%;margin-top:9px;background:#f0f2ed}.signal-bottom{display:flex;align-items:center;gap:7px;margin-top:25px;padding-top:14px;border-top:1px solid #f0f1ed;color:#919a90;font-size:8px}.signal-dot{height:6px;width:6px;background:#92aa85;border-radius:50%}.floating-spark{position:absolute;color:#bd9a5a}.spark-one{top:78px;right:14%;font-size:22px}.spark-two{left:12%;bottom:75px;font-size:17px;color:#8ea287}.floating-dot{position:absolute;width:9px;height:9px;right:16%;bottom:94px;border-radius:50%;background:#c9a267}.home-footer,.login-footer{display:flex;justify-content:space-between;padding:23px max(7.2vw,32px);color:#9ba297;font-size:9px;border-top:1px solid #e9ebe5}.home-footer>span:last-child{letter-spacing:.12em;font-weight:700}.home-footer i{font-style:normal;font-weight:400;margin-left:4px}.login-header{height:78px}.login-layout{width:min(1000px,84vw);margin:auto;flex:1;display:grid;grid-template-columns:1fr 420px;align-items:center;gap:100px;padding:60px 0}.login-aside h1{font-size:60px;margin:27px 0 15px}.login-aside>p{color:#879187;font-size:13px}.aside-decoration{display:flex;align-items:center;gap:8px;margin-top:62px;color:#bd9b5f}.aside-decoration span{font-size:21px;margin-right:8px}.aside-decoration i{height:1px;width:30px;background:#d8dfd3}.aside-decoration i:nth-of-type(2){width:18px}.login-card{background:#fff;border:1px solid #e8ebe5;border-radius:8px;padding:38px 37px 0;box-shadow:0 16px 50px #44523d0b}.card-kicker{font-size:8px;letter-spacing:.16em;font-weight:700;color:#93a08f}.login-card h2{font-size:22px;letter-spacing:-.04em;color:#2e4033;margin:12px 0 7px;font-weight:600}.login-description{font-size:11px;color:#90998e;margin:0 0 26px}.google-button{width:100%;height:48px;display:flex;align-items:center;justify-content:center;gap:11px;border:1px solid #dfe4dd;border-radius:4px;background:#fff;color:#3f4c42;font-size:12px;font-weight:600;cursor:pointer;transition:background .15s,border-color .15s}.google-button:hover{background:#fafbf9;border-color:#cbd5c9}.google-mark{width:18px;height:18px}.login-message{font-size:11px;color:#9c654b;margin:12px 0 0}.login-terms{text-align:center;color:#9ba297;font-size:9px;line-height:1.7;margin:20px 0 25px}.login-terms a{color:#647c67;text-decoration:underline;text-underline-offset:2px}.card-footer{border-top:1px solid #eff1ed;padding:16px 0;display:flex;justify-content:center;align-items:center;gap:7px;color:#899488;font-size:9px}.secure-icon{width:14px;height:14px;display:grid;place-items:center;border-radius:50%;background:#edf3eb;color:#6f8a6b;font-size:9px;font-weight:700}.login-footer{padding-left:max(8vw,32px);padding-right:max(8vw,32px)}
+/*
+ * Beacon brand palette.
+ * These variables are the single source of truth for the palette.
+ * Tailwind's slate scale already matches the typography, border and
+ * secondary-surface colours below, so existing slate classes stay valid.
+ */
+:root {
+  --primary: #4f46e5;
+  --primary-hover: #4338ca;
+  --primary-light: #eef2ff;
+  --primary-soft: #e0e7ff;
+  --accent: #7c3aed;
 
-@media(max-width:760px){.site-header,.login-header{height:70px;padding:0 24px}.home-hero{width:auto;margin:0 24px;min-height:auto;grid-template-columns:1fr;padding:70px 0 55px;gap:25px}.hero-copy h1{font-size:clamp(47px,12vw,68px);margin-top:22px}.hero-copy>p{font-size:13px}.hero-note{margin-top:30px}.hero-art{height:310px}.sun-disc{width:250px;height:250px}.orbit-one{width:330px;height:175px}.orbit-two{width:280px;height:225px}.signal-card{width:245px}.spark-one{right:11%;top:45px}.spark-two{left:6%;bottom:42px}.home-footer,.login-footer{padding:18px 24px}.login-layout{width:auto;margin:0 24px;grid-template-columns:1fr;gap:35px;padding:55px 0}.login-aside h1{font-size:48px;margin:20px 0 10px}.aside-decoration{display:none}.login-card{padding:31px 25px 0}.login-footer span:last-child{display:none}}
-@media(max-width:380px){.home-hero{margin:0 20px;padding-top:53px}.hero-art{height:280px}.sun-disc{width:220px;height:220px}.orbit-one{width:290px}.orbit-two{width:245px}.signal-card{width:225px;padding:20px}.login-card{padding-left:20px;padding-right:20px}}
+  --background: #f8fafc;
+  --surface: #ffffff;
+  --surface-secondary: #f1f5f9;
+  --surface-hover: #f8fafc;
 
-:focus-visible{outline:2px solid #0f766e;outline-offset:2px}.feature-section{width:min(1120px,85.6vw);margin:0 auto 84px;padding:64px 0 0;border-top:1px solid #e9ebe5}.feature-heading{max-width:570px}.feature-heading h2{margin:17px 0 10px;color:#2b3e31;font-size:clamp(28px,4vw,42px);line-height:1.12;letter-spacing:-.045em;font-weight:550}.feature-heading>p{margin:0;color:#7d887e;font-size:14px;line-height:1.7}.feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:30px}.feature-card{min-height:150px;padding:21px;border:1px solid #e6eae3;border-radius:12px;background:#fff;box-shadow:0 6px 20px #44523d08}.feature-mark{display:grid;width:30px;height:30px;place-items:center;border-radius:9px;background:#edf2e9;color:#72876c}.feature-card h3{margin:15px 0 6px;color:#33443a;font-size:14px;font-weight:650}.feature-card p{margin:0;color:#849087;font-size:12px;line-height:1.6}
-@media(max-width:760px){.feature-section{width:auto;margin:0 24px 52px;padding-top:42px}.feature-grid{grid-template-columns:1fr 1fr;gap:10px}.feature-card{min-height:140px;padding:16px}}
-@media(max-width:460px){.feature-grid{grid-template-columns:1fr}.feature-card{min-height:unset}}
+  --text-heading: #0f172a;
+  --text-primary: #1e293b;
+  --text-secondary: #64748b;
+  --text-muted: #94a3b8;
+  --text-disabled: #cbd5e1;
+
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --divider: #f1f5f9;
+
+  --success: #15803d;
+  --success-bg: #dcfce7;
+
+  --warning: #b45309;
+  --warning-bg: #fef3c7;
+
+  --error: #b91c1c;
+  --error-bg: #fee2e2;
+
+  --info: #1d4ed8;
+  --info-bg: #dbeafe;
+}
+
+/*
+ * Map the palette into Tailwind v4 theme tokens so utilities like
+ * `bg-brand-600`, `bg-canvas`, or `text-error` use the variables above.
+ */
+@theme {
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  --color-brand-50: var(--primary-light);
+  --color-brand-100: var(--primary-soft);
+  --color-brand-200: #c7d2fe;
+  --color-brand-300: #a5b4fc;
+  --color-brand-400: #818cf8;
+  --color-brand-500: #6366f1;
+  --color-brand-600: var(--primary);
+  --color-brand-700: var(--primary-hover);
+  --color-brand-800: #3730a3;
+  --color-brand-900: #312e81;
+
+  --color-accent: var(--accent);
+
+  --color-canvas: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-secondary: var(--surface-secondary);
+  --color-surface-hover: var(--surface-hover);
+
+  --color-heading: var(--text-heading);
+  --color-muted: var(--text-muted);
+  --color-disabled: var(--text-disabled);
+  --color-line: var(--border);
+  --color-line-strong: var(--border-strong);
+
+  --color-success: var(--success);
+  --color-success-bg: var(--success-bg);
+  --color-warning: var(--warning);
+  --color-warning-bg: var(--warning-bg);
+  --color-error: var(--error);
+  --color-error-bg: var(--error-bg);
+  --color-info: var(--info);
+  --color-info-bg: var(--info-bg);
+
+  --shadow-card: 0 1px 2px 0 rgb(15 23 42 / 0.04);
+  --shadow-popover: 0 16px 40px -12px rgb(15 23 42 / 0.22);
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    margin: 0;
+    min-width: 320px;
+    min-height: 100vh;
+    @apply bg-canvas text-slate-800 font-sans;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    color: var(--text-heading);
+  }
+
+  button,
+  a,
+  input,
+  textarea,
+  select {
+    font: inherit;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--primary-soft);
+  }
+}
