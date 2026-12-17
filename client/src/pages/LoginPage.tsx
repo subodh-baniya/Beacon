@@ -5,6 +5,7 @@ import { ShieldCheck } from 'lucide-react'
 import Brand from '../components/common/Brand'
 import GoogleMark from '../components/common/GoogleMark'
 import { useAuth } from '../context/useAuth'
+import ThemeToggle from '../components/ui/ThemeToggle'
 
 function LoginPage() {
   const [message, setMessage] = useState('')
@@ -34,9 +35,10 @@ function LoginPage() {
     <div className="flex min-h-screen flex-col bg-canvas">
       <header className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-5 sm:px-6">
         <Brand />
-        <Link to="/" className="text-sm font-medium text-slate-500 hover:text-slate-800">
-          Back to home
-        </Link>
+        <div className="flex items-center gap-3">
+          <ThemeToggle />
+          <Link to="/" className="text-sm font-medium text-slate-500 hover:text-slate-800">Back to home</Link>
+        </div>
       </header>
 
       <main className="flex flex-1 items-center justify-center px-5 py-10">

@@ -39,6 +39,42 @@
 
   --info: #1d4ed8;
   --info-bg: #dbeafe;
+
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  --primary: #a5b4fc;
+  --primary-hover: #c7d2fe;
+  --primary-light: #252940;
+  --primary-soft: #303653;
+  --accent: #c4b5fd;
+
+  --background: #111318;
+  --surface: #191c23;
+  --surface-secondary: #222630;
+  --surface-hover: #252a35;
+
+  --text-heading: #f2f4f8;
+  --text-primary: #e2e6ee;
+  --text-secondary: #a9b1c0;
+  --text-muted: #828b9c;
+  --text-disabled: #5c6472;
+
+  --border: #303541;
+  --border-strong: #424958;
+  --divider: #272c36;
+
+  --success: #6ee7a0;
+  --success-bg: #173426;
+  --warning: #f6c66b;
+  --warning-bg: #392d19;
+  --error: #fca5a5;
+  --error-bg: #3b2328;
+  --info: #93c5fd;
+  --info-bg: #1d3044;
+
+  color-scheme: dark;
 }
 
 /*
@@ -81,14 +117,73 @@
   --color-info: var(--info);
   --color-info-bg: var(--info-bg);
 
+  --color-slate-50: var(--surface-hover);
+  --color-slate-100: var(--surface-secondary);
+  --color-slate-200: var(--border);
+  --color-slate-300: var(--border-strong);
+  --color-slate-400: var(--text-muted);
+  --color-slate-500: var(--text-secondary);
+  --color-slate-600: var(--text-secondary);
+  --color-slate-700: var(--text-primary);
+  --color-slate-800: var(--text-primary);
+  --color-slate-900: var(--text-heading);
+  --color-slate-950: var(--text-heading);
+
   --shadow-card: 0 1px 2px 0 rgb(15 23 42 / 0.04);
   --shadow-popover: 0 16px 40px -12px rgb(15 23 42 / 0.22);
+}
+
+:root[data-theme='dark'] {
+  --color-brand-200: #3b4567;
+  --color-brand-300: #59668f;
+  --color-brand-400: #7f8fca;
+  --color-brand-500: #a5b4fc;
+  --color-brand-800: #d7ddff;
+  --color-brand-900: #e5e9ff;
+  --shadow-card: 0 1px 2px 0 rgb(0 0 0 / 0.18);
+  --shadow-popover: 0 18px 48px -16px rgb(0 0 0 / 0.62);
+}
+
+/* Keep white surface utilities tied to the theme while preserving white text. */
+:root[data-theme='dark'] .bg-white {
+  background-color: var(--surface) !important;
+}
+
+:root[data-theme='dark'] .bg-white\/90 {
+  background-color: color-mix(in srgb, var(--surface) 92%, transparent) !important;
+}
+
+:root[data-theme='dark'] .bg-slate-900 {
+  background-color: #191c25 !important;
+}
+
+:root[data-theme='dark'] .bg-slate-900\/40 {
+  background-color: rgb(0 0 0 / 0.56) !important;
+}
+
+:root[data-theme='dark'] .ring-white {
+  --tw-ring-color: var(--surface);
+}
+
+:root[data-theme='dark'] .bg-red-100,
+:root[data-theme='dark'] .hover\:bg-red-100:hover {
+  background-color: #3b2328;
+}
+
+:root[data-theme='dark'] .bg-green-50,
+:root[data-theme='dark'] .bg-green-100 {
+  background-color: #173426;
+}
+
+:root[data-theme='dark'] .bg-amber-50 {
+  background-color: #392d19;
 }
 
 @layer base {
   html {
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
+    transition: background-color 160ms ease, color 160ms ease;
   }
 
   body {
@@ -129,5 +224,11 @@
 
   ::selection {
     background: var(--primary-soft);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      transition-duration: 0ms;
+    }
   }
 }
