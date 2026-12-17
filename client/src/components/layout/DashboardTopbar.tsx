@@ -2,6 +2,7 @@ import { Menu } from 'lucide-react'
 import { useLocation } from 'react-router-dom'
 import Avatar from '../ui/Avatar'
 import { useAuth } from '../../context/useAuth'
+import ThemeToggle from '../ui/ThemeToggle'
 
 interface TopbarProps {
   onOpenMenu: () => void
@@ -23,6 +24,7 @@ function DashboardTopbar({ onOpenMenu }: TopbarProps) {
   return (
     <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-4 border-b border-slate-200 bg-white/90 px-4 backdrop-blur sm:px-6 lg:px-8">
       <div className="flex min-w-0 items-center gap-3">
+        <ThemeToggle />
         <button
           type="button"
           onClick={onOpenMenu}

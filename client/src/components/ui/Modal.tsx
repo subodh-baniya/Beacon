@@ -45,7 +45,7 @@ function Modal({ title, description, onClose, children }: ModalProps) {
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="w-full max-w-lg rounded-t-2xl border border-slate-200 bg-white shadow-popover sm:rounded-2xl"
+        className="w-full max-w-lg rounded-t-2xl border border-slate-200 bg-surface shadow-popover sm:rounded-2xl"
       >
         <div className="flex items-start justify-between gap-4 border-b border-slate-100 px-5 py-4 sm:px-6">
           <div>

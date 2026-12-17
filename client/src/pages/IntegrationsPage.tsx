@@ -387,8 +387,7 @@ function IntegrationsPage() {
 
           <p className="flex items-start gap-2 text-xs leading-5 text-slate-400">
             <Cable size={14} className="mt-0.5 shrink-0" />
-            Google connections are stored per project by the existing backend. Disconnecting Google accounts is not
-            supported yet, so those connections can only be reconnected or managed from the project workspace.
+            <span>Integrations are managed within each project's workspace.</span>
           </p>
         </>
       )}
